@@ -1668,7 +1668,7 @@
   {
    "id": 103,
    "memo": 323361,
-   "fecha": "",
+   "fecha": "2026-12-01",
    "deriv": "DEIN",
    "memo_ut": 2299,
    "fecha_ut": "2026-12-01",
@@ -1677,7 +1677,7 @@
    "materia": "3ra. Remesa",
    "monto": 22712334,
    "asociado": "",
-   "sagir": "No",
+   "sagir": "Sí",
    "obs": "Remesa",
    "revisar": false
   },

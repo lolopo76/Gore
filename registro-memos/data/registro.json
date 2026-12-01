@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-11-27",
+ "actualizado": "2026-12-01",
  "gestiones": [
   {
    "id": 1,
@@ -1663,6 +1663,22 @@
    "asociado": "",
    "sagir": "No",
    "obs": "",
+   "revisar": false
+  },
+  {
+   "id": 102,
+   "memo": 323356,
+   "fecha": "",
+   "deriv": "DEIN",
+   "memo_ut": 2298,
+   "fecha_ut": "2026-12-01",
+   "ut": "MUNICIPALIDAD DE PAINE",
+   "bip": 40063128,
+   "materia": "2da. Rendicion",
+   "monto": 72925580,
+   "asociado": "",
+   "sagir": "No",
+   "obs": "Rendicion",
    "revisar": false
   }
  ],

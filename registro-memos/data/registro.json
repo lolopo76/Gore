@@ -1696,6 +1696,22 @@
    "sagir": "No",
    "obs": "Remesa",
    "revisar": false
+  },
+  {
+   "id": 104,
+   "memo": 323417,
+   "fecha": "",
+   "deriv": "DAF",
+   "memo_ut": 1483,
+   "fecha_ut": "2026-12-01",
+   "ut": "MUNICIPALIDAD DE BUIN",
+   "bip": 40008387,
+   "materia": "Garantía",
+   "monto": 15000000,
+   "asociado": "",
+   "sagir": "No",
+   "obs": "Prorroga Garantia",
+   "revisar": false
   }
  ],
  "catalogo": {

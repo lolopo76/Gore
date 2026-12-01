@@ -1696,6 +1696,22 @@
    "sagir": "No",
    "obs": "Prorroga Garantia",
    "revisar": false
+  },
+  {
+   "id": 105,
+   "memo": 323518,
+   "fecha": "",
+   "deriv": "DEJUR",
+   "memo_ut": 1486,
+   "fecha_ut": "2026-12-01",
+   "ut": "MUNICIPALIDAD DE PAINE",
+   "bip": 40064908,
+   "materia": "Modificacion de Convenio",
+   "monto": 0,
+   "asociado": "",
+   "sagir": "No",
+   "obs": "Modificación de Convenio",
+   "revisar": false
   }
  ],
  "catalogo": {

@@ -1712,6 +1712,22 @@
    "sagir": "No",
    "obs": "Modificación de Convenio",
    "revisar": false
+  },
+  {
+   "id": 106,
+   "memo": 323573,
+   "fecha": "",
+   "deriv": "DEJUR",
+   "memo_ut": 1487,
+   "fecha_ut": "2026-12-01",
+   "ut": "MUNICIPALIDAD DE PAINE",
+   "bip": 40064173,
+   "materia": "Modificacion de Convenio",
+   "monto": 0,
+   "asociado": "",
+   "sagir": "No",
+   "obs": "Modificación de Convenio",
+   "revisar": false
   }
  ],
  "catalogo": {

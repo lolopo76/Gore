@@ -3,9 +3,9 @@ name: Servidor
 on:
   push:
     branches: [main]
-    paths: ["servidor/**", "panel/cartera-maipo.html", ".github/workflows/servidor.yml"]
+    paths: ["servidor/**", "panel/**", ".github/workflows/servidor.yml"]
   pull_request:
-    paths: ["servidor/**", "panel/cartera-maipo.html", ".github/workflows/servidor.yml"]
+    paths: ["servidor/**", "panel/**", ".github/workflows/servidor.yml"]
 
 permissions:
   contents: read
@@ -61,3 +61,28 @@ jobs:
           name: cartera-servidor-${{ matrix.goos }}-${{ matrix.goarch }}
           path: servidor/cartera-servidor-*
           retention-days: 14
+
+  paquete-windows:
+    needs: probar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: servidor/go.mod
+          cache-dependency-path: servidor/go.sum
+      - name: Armar paquete de instalación para Windows
+        run: |
+          set -e
+          P=paquete/cartera-servidor
+          mkdir -p $P/servidor/carga $P/panel
+          (cd servidor && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../$P/servidor/cartera-servidor.exe .)
+          cp servidor/importar.py servidor/instalar-servidor.ps1 $P/servidor/
+          cp servidor/carga/carga_automatica.py $P/servidor/carga/
+          cp panel/build_data.py panel/overlay_cartera.py panel/ledger.py panel/build_sgd.py $P/panel/
+          cp servidor/INSTALAR.md $P/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cartera-servidor-windows
+          path: paquete/
+          retention-days: 30

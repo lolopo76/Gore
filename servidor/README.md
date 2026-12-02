@@ -87,6 +87,6 @@ python3 -I pruebas/prueba_carga.py
 
 Levanta un servidor temporal con datos ficticios y revisa qué ve y qué puede hacer cada perfil. Corre también en GitHub Actions, que además compila el ejecutable para Windows y Mac.
 
-## Próximas etapas
+## Instalación
 
-5. Instaladores y actualización automática desde GitHub Releases; túnel y servicio de Windows/Mac.
+Instalación en el PC servidor: ver [INSTALAR.md](INSTALAR.md) (paquete `cartera-servidor-windows` que arma GitHub Actions, script `instalar-servidor.ps1`, servicio de Windows con `cartera-servidor servicio instalar`, túnel de Cloudflare).

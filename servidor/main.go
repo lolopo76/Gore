@@ -31,6 +31,11 @@ func main() {
 	registrarSeguridad(app)
 	registrarCarga(app)
 	registrarWeb(app)
+	registrarComandoServicio(app)
+
+	if ejecutarComoServicio(app) {
+		return
+	}
 
 	if err := app.Start(); err != nil {
 		log.Fatal(err)

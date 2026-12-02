@@ -30,6 +30,7 @@ func main() {
 
 	registrarSeguridad(app)
 	registrarCarga(app)
+	registrarWeb(app)
 
 	if err := app.Start(); err != nil {
 		log.Fatal(err)

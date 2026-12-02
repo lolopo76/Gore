@@ -3,9 +3,9 @@ name: Servidor
 on:
   push:
     branches: [main]
-    paths: ["servidor/**", ".github/workflows/servidor.yml"]
+    paths: ["servidor/**", "panel/cartera-maipo.html", ".github/workflows/servidor.yml"]
   pull_request:
-    paths: ["servidor/**", ".github/workflows/servidor.yml"]
+    paths: ["servidor/**", "panel/cartera-maipo.html", ".github/workflows/servidor.yml"]
 
 permissions:
   contents: read
@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: El panel del servidor está al día con panel/cartera-maipo.html
+        run: python3 -I web/armar_panel.py --revisar
       - run: go vet ./...
       - run: go build -o cartera-servidor .
       - name: Prueba de permisos (datos ficticios)

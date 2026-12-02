@@ -6,6 +6,7 @@
 //
 //	cartera-servidor serve --http=127.0.0.1:8090
 //	cartera-servidor superuser upsert correo@gore.cl 'clave-larga'
+//	cartera-servidor serve --carpeta "C:/Users/.../Control Cartera Maipo"  (con carga automática)
 //
 // Escucha solo en 127.0.0.1: el acceso desde fuera entra por el túnel
 // cifrado de Cloudflare, nunca por un puerto abierto.
@@ -28,6 +29,7 @@ func main() {
 	})
 
 	registrarSeguridad(app)
+	registrarCarga(app)
 
 	if err := app.Start(); err != nil {
 		log.Fatal(err)

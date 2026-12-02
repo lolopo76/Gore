@@ -1,7 +1,7 @@
 """Sube el paquete de la carga semanal (data/sistema.json) al servidor de la Cartera DIPIR.
 
 Uso:
-    CARTERA_SUPERUSUARIO=correo CARTERA_CLAVE=clave \
+    CARTERA_SUPERUSUARIO=correo CARTERA_CLAVE=clave (o CARTERA_TOKEN) \
     python3 -I importar.py <sistema.json> [--gestion gestion.json] [--url http://127.0.0.1:8090]
 
 - Cada elemento queda como un registro con su comuna, para que el servidor aplique
@@ -202,25 +202,13 @@ def armar_registros(docs, comunas):
     return regs, globales, sin_territorio
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("paquete")
-    ap.add_argument("--gestion", help="JSON {bip: datos} con la gestión manual a migrar")
-    ap.add_argument("--url", default=os.environ.get("CARTERA_URL", "http://127.0.0.1:8090"))
-    a = ap.parse_args()
+def subir(s, docs, gestion=None):
+    """Sube el paquete con la sesión de superusuario s. Devuelve líneas de resumen.
 
-    correo, clave = os.environ.get("CARTERA_SUPERUSUARIO"), os.environ.get("CARTERA_CLAVE")
-    if not correo or not clave:
-        sys.exit("Faltan CARTERA_SUPERUSUARIO y CARTERA_CLAVE")
-
-    with open(a.paquete, encoding="utf-8") as f:
-        paquete = json.load(f)
-    docs = paquete.get("docs", paquete)
-
-    s = Servidor(a.url)
-    s.entrar(correo, clave)
+    El documento "meta" se escribe al final: las apps lo escuchan en vivo y, cuando cambia,
+    la carga ya está completa.
+    """
     comunas = {t["clave"]: t["id"] for t in s.todos("territorios", campos="id,clave")}
-
     regs, globales, sin_territorio = armar_registros(docs, comunas)
     nuevos = {r["id"] for r in regs}
     for r in regs:
@@ -229,32 +217,58 @@ def main():
     borrados = [rid for rid in viejos if rid not in nuevos]
     for rid in borrados:
         s.borrar("registros", rid)
-    for clave_doc, datos in globales.items():
-        s.guardar("documentos", id_registro("doc", clave_doc), {"clave": clave_doc, "datos": datos})
 
-    migrada = 0
-    if a.gestion:
-        with open(a.gestion, encoding="utf-8") as f:
-            gestion = json.load(f)
+    lineas, migrada = [], 0
+    if gestion:
         bip_comuna = {r["bip"]: r["comuna"] for r in regs if r["tipo"] == "proyecto" and r["comuna"]}
         for bip, datos in gestion.items():
             if bip not in bip_comuna:
-                print(f"  gestión sin comuna conocida, se omite: BIP {bip}")
+                lineas.append(f"Gestión sin comuna conocida, se omite: BIP {bip}")
                 continue
             s.guardar("gestion", id_registro("gestion", bip), {"bip": bip, "comuna": bip_comuna[bip], "datos": datos})
             migrada += 1
 
+    for clave_doc in sorted(globales, key=lambda k: k == "meta"):
+        s.guardar("documentos", id_registro("doc", clave_doc), {"clave": clave_doc, "datos": globales[clave_doc]})
+
     por_tipo = {}
     for r in regs:
         por_tipo[r["tipo"]] = por_tipo.get(r["tipo"], 0) + 1
-    print("Registros:", ", ".join(f"{k} {v}" for k, v in sorted(por_tipo.items())))
-    print(f"Eliminados por no venir en la carga: {len(borrados)}. Gestión migrada: {migrada}.")
-    print(f"Con datos de personas reservados: {sum(1 for r in regs if r['personas'])}.")
+    lineas.append("Registros: " + ", ".join(f"{k} {v}" for k, v in sorted(por_tipo.items())))
+    lineas.append(f"Eliminados por no venir en la carga: {len(borrados)}. Gestión migrada: {migrada}.")
+    lineas.append(f"Con datos de personas reservados: {sum(1 for r in regs if r['personas'])}.")
     sin = sum(1 for r in regs if not r["comuna"])
     if sin:
-        print(f"Sin territorio (solo los ve el administrador): {sin}.")
+        lineas.append(f"Sin territorio (solo los ve el administrador): {sin}.")
     if sin_territorio:
-        print("Nombres de comuna no reconocidos:", ", ".join(sorted(sin_territorio)))
+        lineas.append("Nombres de comuna no reconocidos: " + ", ".join(sorted(sin_territorio)))
+    return lineas
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("paquete")
+    ap.add_argument("--gestion", help="JSON {bip: datos} con la gestión manual a migrar")
+    ap.add_argument("--url", default=os.environ.get("CARTERA_URL", "http://127.0.0.1:8090"))
+    a = ap.parse_args()
+
+    s = Servidor(a.url)
+    if os.environ.get("CARTERA_TOKEN"):
+        s.token = os.environ["CARTERA_TOKEN"]
+    else:
+        correo, clave = os.environ.get("CARTERA_SUPERUSUARIO"), os.environ.get("CARTERA_CLAVE")
+        if not correo or not clave:
+            sys.exit("Faltan CARTERA_TOKEN, o CARTERA_SUPERUSUARIO y CARTERA_CLAVE")
+        s.entrar(correo, clave)
+
+    with open(a.paquete, encoding="utf-8") as f:
+        paquete = json.load(f)
+    gestion = None
+    if a.gestion:
+        with open(a.gestion, encoding="utf-8") as f:
+            gestion = json.load(f)
+    for linea in subir(s, paquete.get("docs", paquete), gestion):
+        print(linea)
 
 
 if __name__ == "__main__":

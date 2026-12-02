@@ -1,4 +1,4 @@
-# Servidor de la Cartera DIPIR (etapa 1)
+# Servidor de la Cartera DIPIR (etapas 1 y 2)
 
 Servidor central de la app de escritorio. Corre en el PC del administrador y guarda la cartera con login, perfiles por territorio, datos de personas reservados y bitácora. Está hecho sobre [PocketBase](https://pocketbase.io) v0.40, compilado como un solo ejecutable (`cartera-servidor`) con el esquema y las reglas incluidas.
 
@@ -45,6 +45,21 @@ python3 -I importar.py "../Control Cartera Maipo/panel/data/sistema.json" [--ges
 
 Sube el paquete que hoy arman `build_data.py` y `ledger.py`. Cada elemento queda con su comuna; lo que ya no viene en la carga se elimina; la gestión manual nunca se toca salvo con `--gestion`. Los registros de historial de BIP que ya no aparecen en ninguna planilla quedan sin comuna y solo los ve el administrador.
 
+### Carga automática
+
+```sh
+./cartera-servidor serve --http=127.0.0.1:8090 --carpeta "C:/Users/<usuario>/.../Control Cartera Maipo"
+```
+
+Con `--carpeta`, el servidor revisa cada minuto las planillas (`.xls`, `.xlsx`) de la carpeta y de `movimientos/`. Cuando algo cambia y lleva 90 segundos sin moverse (ya terminó de copiarse), lanza `carga/carga_automatica.py`, que:
+
+1. Elige los archivos: la planilla de proyectos más reciente seguida de las anteriores (para completar los subtítulos que no traiga), el SAGIR y DAF más recientes, todos los tramos SGD de la última fecha, y `cartera_33`/`cartera_31` solo si no son más viejos que la planilla de esos subtítulos.
+2. Corre `build_data.py`, `overlay_cartera.py`, `ledger.py` (con `panel/estado/` y `libro-movimientos.xlsx` de la carpeta) y `build_sgd.py`.
+3. Deja el paquete en `panel/data/sistema.json`, como hoy, conservando los temas de reunión del paquete anterior.
+4. Lo sube al servidor. El documento `meta` se escribe al final, y las apps abiertas se refrescan al verlo cambiar.
+
+Si los archivos elegidos son los mismos de la última carga, no hace nada. El resultado (o el error) queda en la bitácora como `carga_automatica`. Se ejecuta con un superusuario interno (`carga-automatica@servidor.local`) con clave aleatoria y un token de 30 minutos. En el PC hace falta Python con `pip install xlrd openpyxl`. A mano: `python carga/carga_automatica.py --carpeta "..." [--solo-armar] [--forzar]`.
+
 ### Respaldos
 
 El servidor hace un respaldo diario a las 03:00 en `pb_data/backups` y guarda 14. Como quedan en el mismo disco, hay que copiarlos fuera del PC (disco externo u OneDrive) y cifrar el disco del PC con BitLocker (Windows) o FileVault (Mac).
@@ -53,13 +68,13 @@ El servidor hace un respaldo diario a las 03:00 en `pb_data/backups` y guarda 14
 
 ```sh
 python3 -I pruebas/prueba_permisos.py ./cartera-servidor
+python3 -I pruebas/prueba_carga.py
 ```
 
 Levanta un servidor temporal con datos ficticios y revisa qué ve y qué puede hacer cada perfil. Corre también en GitHub Actions, que además compila el ejecutable para Windows y Mac.
 
 ## Próximas etapas
 
-2. Carga automática al dejar archivos en la carpeta.
 3. App de escritorio (Tauri) con el panel actual, login y refresco en vivo.
 4. Pantalla de administración de usuarios y bitácora.
 5. Instaladores y actualización automática desde GitHub Releases; túnel y servicio de Windows/Mac.

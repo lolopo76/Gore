@@ -29,6 +29,8 @@ jobs:
       - run: go build -o cartera-servidor .
       - name: Prueba de permisos (datos ficticios)
         run: python3 -I pruebas/prueba_permisos.py ./cartera-servidor
+      - name: Prueba de elección de archivos de la carga
+        run: python3 -I pruebas/prueba_carga.py
 
   compilar:
     needs: probar

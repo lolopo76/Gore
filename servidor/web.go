@@ -13,7 +13,7 @@ import (
 // La interfaz (ingreso + panel) va dentro del ejecutable: la app de escritorio solo abre la
 // dirección del servidor, así que cualquier mejora del panel llega a todos sin reinstalar.
 //
-//go:embed web/index.html web/panel.html web/puente.js web/admin.html
+//go:embed web/index.html web/panel.html web/puente.js web/admin.html web/app.webmanifest web/icono-192.png web/icono-512.png
 var archivosWeb embed.FS
 
 const politicaContenido = "default-src 'self'; script-src 'self' 'unsafe-inline'; " +

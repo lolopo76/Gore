@@ -72,7 +72,7 @@ El servidor entrega también la interfaz, dentro del mismo ejecutable (`web/`):
 
 La sesión vive solo en la ventana abierta (8 horas como máximo). Las respuestas llevan política de contenido estricta y prohibición de incrustar el panel en otros sitios. El panel de superusuario (`/_/`) y su login solo responden desde el propio PC, nunca por el túnel.
 
-La app de escritorio (`escritorio/`) es una ventana que abre la dirección del servidor; por eso las mejoras del panel llegan a todos sin reinstalar.
+Se usa desde el navegador (Edge o Chrome). El sitio trae manifiesto e ícono (`app.webmanifest`), así que cada analista puede instalarlo como aplicación con ventana propia, y las mejoras llegan a todos sin reinstalar. La app de escritorio de `escritorio/` queda como alternativa, sin publicar.
 
 ### Respaldos
 

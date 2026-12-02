@@ -44,9 +44,9 @@ El servidor guarda un respaldo diario en `C:\CarteraDIPIR\datos\backups`. Agrega
 
 ## 6. Usuarios y app
 
-1. Instalar la app (Windows `.msi`, Mac `.dmg`) desde https://github.com/lolopo76/cartera-dipir-versiones/releases.
-2. Abrirla, escribir `https://cartera.<tu-dominio>` y entrar con tu correo y la clave del paso 2.
-3. En "Usuarios y bitácora", crear a cada analista con su perfil y su provincia o comuna. Agregar su correo también a la política de Cloudflare Access (paso 4).
+1. Abrir `https://cartera.<tu-dominio>` en Edge o Chrome y entrar con tu correo y la clave del paso 2.
+2. Para dejarla como aplicación (ícono en el escritorio y ventana propia): en Edge, menú `...` > Aplicaciones > "Instalar este sitio como aplicación"; en Chrome, menú `⋮` > "Transmitir, guardar y compartir" > "Instalar página como aplicación". No hay que instalar nada más, y las mejoras llegan solas.
+3. En "Usuarios y bitácora", crear a cada analista con su perfil y su provincia o comuna. Agregar su correo también a la política de Cloudflare Access (paso 4). Cada analista hace lo mismo del punto 2 en su equipo.
 
 ## Si algo falla
 

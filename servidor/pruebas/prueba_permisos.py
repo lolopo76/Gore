@@ -191,13 +191,27 @@ def main():
         c, r = admin.pedir("PATCH", f"/api/collections/users/records/{u_paine['id']}", {"territorios": [terr["buin"]]})
         chequear(c == 200, "el admin cambia el territorio de un analista")
         chequear(bips(paine) == ["2001"], "el cambio de territorio rige de inmediato")
+        c, _ = admin.pedir("PATCH", f"/api/collections/users/records/{u_paine['id']}",
+                           {"password": "clave-nueva-456789", "passwordConfirm": "clave-nueva-456789"})
+        chequear(c == 200, "el admin restablece la clave de un analista sin conocer la anterior")
+        c, r = paine.lista("registros")
+        chequear(c == 401 or r["items"] == [], "al cambiar la clave, la sesión abierta del analista deja de ver datos")
+        time.sleep(3.5)
+        c, r = Cliente(url).pedir("POST", "/api/collections/users/auth-with-password",
+                                  {"identity": "paine@prueba.cl", "password": "clave-nueva-456789"})
+        paine.token = r["token"]
+        c, _ = editor_buin.pedir("PATCH", f"/api/collections/users/records/{u_paine['id']}",
+                                 {"password": "otra-clave-123456", "passwordConfirm": "otra-clave-123456"})
+        chequear(c in (400, 403, 404), "un editor no puede cambiar la clave de otro")
+        _, r = admin.lista("users")
+        chequear(all(x.get("email") for x in r["items"]), "el admin ve los correos de todos los usuarios")
 
         time.sleep(3.5)  # el servidor limita los intentos de login (2 cada 3 s)
         c, _ = anonimo.pedir("POST", "/api/collections/users/auth-with-password",
                              {"identity": inactivo["email"], "password": "clave-larga-123"})
         chequear(c in (400, 401, 403), "un usuario desactivado no puede entrar")
         c, r = anonimo.pedir("POST", "/api/collections/users/auth-with-password",
-                             {"identity": "paine@prueba.cl", "password": "clave-larga-123"})
+                             {"identity": "paine@prueba.cl", "password": "clave-nueva-456789"})
         chequear(c == 200 and r.get("token"), "consulta entra con clave (sin segundo factor)")
         time.sleep(3.5)
         c, r = anonimo.pedir("POST", "/api/collections/users/auth-with-password",

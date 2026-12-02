@@ -49,6 +49,9 @@
     }
   }
   function salir() { sessionStorage.removeItem(SESION); location.replace('index.html'); }
+  // Una clave cambiada o una cuenta desactivada invalidan la sesión: se comprueba al abrir.
+  fetch('/api/collections/users/auth-refresh', { method: 'POST', headers: { Authorization: s0.token } })
+    .then(r => { if (r.status === 401 || r.status === 403 || r.status === 404) salir(); }).catch(() => {});
 
   /* --- sistema: arma los documentos del panel a partir de los registros --- */
   const comunaDeBip = {};
@@ -201,7 +204,12 @@
     const boton = document.createElement('button');
     boton.type = 'button'; boton.textContent = 'Salir';
     boton.onclick = () => { if (fuente) fuente.close(); salir(); };
-    b.append(quien, boton);
+    if (s0.rol === 'admin') {
+      const adm = document.createElement('button');
+      adm.type = 'button'; adm.textContent = 'Usuarios y bitácora';
+      adm.onclick = () => { location.href = 'admin.html'; };
+      b.append(quien, adm, boton);
+    } else b.append(quien, boton);
     document.body.appendChild(b);
   });
 })();

@@ -1,4 +1,4 @@
-# Servidor de la Cartera DIPIR (etapas 1 a 3)
+# Servidor de la Cartera DIPIR (etapas 1 a 4)
 
 Servidor central de la app de escritorio. Corre en el PC del administrador y guarda la cartera con login, perfiles por territorio, datos de personas reservados y bitácora. Está hecho sobre [PocketBase](https://pocketbase.io) v0.40, compilado como un solo ejecutable (`cartera-servidor`) con el esquema y las reglas incluidas.
 
@@ -68,6 +68,8 @@ El servidor entrega también la interfaz, dentro del mismo ejecutable (`web/`):
 - `panel.html`: el panel de siempre, generado desde `panel/cartera-maipo.html` con `python3 -I web/armar_panel.py` (la integración continua revisa que esté al día). No se edita a mano.
 - `puente.js`: le da al panel la misma forma de base de datos que tenía en el artefacto, pero sobre el servidor. Arma los documentos con lo que el perfil puede ver, guarda la gestión (si el perfil puede) y refresca solo al llegar una carga o un cambio de gestión. A los datos reservados les muestra "Reservado (persona natural)".
 
+- `admin.html` (solo administrador, botón "Usuarios y bitácora" del panel): crear usuarios con perfil y territorios, cambiar perfil, territorio o estado, restablecer claves (cerrar la sesión abierta del usuario), y revisar la bitácora filtrando por usuario, acción y fecha, incluido el resultado de cada carga automática.
+
 La sesión vive solo en la ventana abierta (8 horas como máximo). Las respuestas llevan política de contenido estricta y prohibición de incrustar el panel en otros sitios. El panel de superusuario (`/_/`) y su login solo responden desde el propio PC, nunca por el túnel.
 
 La app de escritorio (`escritorio/`) es una ventana que abre la dirección del servidor; por eso las mejoras del panel llegan a todos sin reinstalar.
@@ -87,5 +89,4 @@ Levanta un servidor temporal con datos ficticios y revisa qué ve y qué puede h
 
 ## Próximas etapas
 
-4. Pantalla de administración de usuarios y bitácora.
 5. Instaladores y actualización automática desde GitHub Releases; túnel y servicio de Windows/Mac.

@@ -1,0 +1,59 @@
+name: Servidor
+
+on:
+  push:
+    branches: [main]
+    paths: ["servidor/**", ".github/workflows/servidor.yml"]
+  pull_request:
+    paths: ["servidor/**", ".github/workflows/servidor.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: servidor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: servidor/go.mod
+          cache-dependency-path: servidor/go.sum
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: go vet ./...
+      - run: go build -o cartera-servidor .
+      - name: Prueba de permisos (datos ficticios)
+        run: python3 -I pruebas/prueba_permisos.py ./cartera-servidor
+
+  compilar:
+    needs: probar
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { goos: windows, goarch: amd64, ext: .exe }
+          - { goos: darwin, goarch: arm64, ext: "" }
+          - { goos: darwin, goarch: amd64, ext: "" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: servidor/go.mod
+          cache-dependency-path: servidor/go.sum
+      - name: Compilar
+        working-directory: servidor
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+        run: go build -trimpath -ldflags "-s -w" -o "cartera-servidor-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.ext }}" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cartera-servidor-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: servidor/cartera-servidor-*
+          retention-days: 14

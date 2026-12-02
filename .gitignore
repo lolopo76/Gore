@@ -12,3 +12,6 @@ __pycache__/
 .env
 # Excepción: el registro de memos se versiona a propósito (decisión de Rodrigo, 2026-11-10)
 !registro-memos/data/registro.json
+# Servidor: base de datos y respaldos locales, binarios compilados
+pb_data/
+servidor/cartera-servidor*

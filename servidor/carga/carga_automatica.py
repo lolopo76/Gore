@@ -82,12 +82,12 @@ def elegir_archivos(archivos, subtitulos_de=None, max_planillas=4):
     """
     eleccion = {}
     planillas = sorted((a for a in archivos if re.match(r"^proyectos-", os.path.basename(a))),
-                       key=fecha_archivo, reverse=True)
+                       key=lambda a: (fecha_archivo(a), os.path.basename(a)), reverse=True)
     if not planillas:
         raise SystemExit("No hay planilla de proyectos (proyectos-AAAA-MM-DD-HHMMSS.xls) en la carpeta.")
     eleccion["proyectos"] = planillas[:max_planillas]
     for tipo, patron in TIPOS.items():
-        cands = sorted((a for a in archivos if re.match(patron, os.path.basename(a))), key=fecha_archivo, reverse=True)
+        cands = sorted((a for a in archivos if re.match(patron, os.path.basename(a))), key=lambda a: (fecha_archivo(a), os.path.basename(a)), reverse=True)
         if not cands:
             eleccion[tipo] = [] if tipo == "sgd" else None
             continue

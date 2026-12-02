@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-01",
+ "actualizado": "2026-12-02",
  "gestiones": [
   {
    "id": 1,
@@ -1638,15 +1638,15 @@
    "memo": 322575,
    "fecha": "",
    "deriv": "DEIN",
-   "memo_ut": 2272,
+   "memo_ut": 2273,
    "fecha_ut": "2026-11-26",
    "ut": "MUNICIPALIDAD DE SAN BERNARDO",
    "bip": 40037723,
-   "materia": "",
+   "materia": "EEPP 09",
    "monto": 600340039,
-   "asociado": "",
+   "asociado": "2272",
    "sagir": "No",
-   "obs": "",
+   "obs": "Rectifica Memo N°2272",
    "revisar": false
   },
   {

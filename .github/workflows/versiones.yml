@@ -1,0 +1,58 @@
+name: Publicar versión de la app
+
+# Publica una versión nueva de la app de escritorio en lolopo76/cartera-dipir-versiones (público,
+# solo instaladores). Las apps instaladas la encuentran y se actualizan solas.
+# Uso: subir "version" en escritorio/src-tauri/tauri.conf.json y escritorio/src-tauri/Cargo.toml,
+# y luego crear el tag app-vX.Y.Z (o lanzar este workflow a mano).
+#
+# Secretos que necesita este repositorio (Settings > Secrets and variables > Actions):
+#   TAURI_SIGNING_PRIVATE_KEY           llave privada de firma de actualizaciones
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  su clave
+#   VERSIONES_TOKEN                     token fine-grained con Contents: Read and write
+#                                       solo sobre lolopo76/cartera-dipir-versiones
+
+on:
+  push:
+    tags: ["app-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, args: "" }
+          - { os: macos-latest, args: "--target universal-apple-darwin" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: escritorio/src-tauri
+      - run: npm ci
+        working-directory: escritorio
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.VERSIONES_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: escritorio
+          owner: lolopo76
+          repo: cartera-dipir-versiones
+          tagName: v__VERSION__
+          releaseName: "Cartera DIPIR v__VERSION__"
+          releaseBody: "Instaladores de la app Cartera DIPIR. Las apps ya instaladas se actualizan solas."
+          releaseDraft: false
+          includeUpdaterJson: true
+          args: ${{ matrix.args }}

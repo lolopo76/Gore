@@ -1,0 +1,20 @@
+[package]
+name = "cartera-dipir"
+version = "0.1.0"
+description = "Cartera DIPIR: app de escritorio"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-updater = "2"
+serde_json = "1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartera DIPIR · Administración</title>
+<style>
+  :root { --azul: #0f3a5d; --morado: #671CA8; --naranjo: #eb4606; --borde: #d6dde5; --suave: #5a6878; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, "Segoe UI", sans-serif; color: #1b2733; background: #f5f7fa; }
+  header { background: linear-gradient(90deg, var(--azul), var(--morado)); color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 16px; }
+  header h1 { margin: 0; font-size: 18px; flex: 1; }
+  header a, header button { color: #fff; background: #ffffff22; border: 0; border-radius: 6px; padding: 6px 10px; font: inherit; cursor: pointer; text-decoration: none; }
+  main { max-width: 1200px; margin: 0 auto; padding: 20px 24px 60px; display: grid; gap: 20px; }
+  section { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 16px 18px; }
+  h2 { margin: 0 0 12px; font-size: 16px; color: var(--azul); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #eef1f4; vertical-align: top; }
+  th { font-size: 12px; color: var(--suave); font-weight: 600; }
+  tr.inactivo td { color: #98a2ae; }
+  .chip { display: inline-block; padding: 1px 7px; margin: 1px 2px 1px 0; border-radius: 10px; background: #eef1f6; font-size: 12px; }
+  .rol-admin { background: #fde5da; } .rol-editor { background: #ece0f7; }
+  button.acc { background: var(--naranjo); color: #fff; border: 0; border-radius: 6px; padding: 7px 12px; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+  button.sec { background: #e8edf2; color: var(--azul); border: 0; border-radius: 6px; padding: 5px 9px; font: inherit; cursor: pointer; }
+  form.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; align-items: end; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--suave); margin-bottom: 3px; }
+  input, select { width: 100%; padding: 7px 9px; border: 1px solid #c8d1db; border-radius: 6px; font: inherit; }
+  select[multiple] { height: 150px; }
+  .nota { font-size: 12px; color: var(--suave); margin: 6px 0 0; }
+  #msg { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); background: var(--azul); color: #fff; padding: 8px 14px; border-radius: 8px; display: none; }
+  dialog { border: 0; border-radius: 12px; padding: 20px; width: min(560px, 94vw); box-shadow: 0 12px 40px #0004; }
+  dialog::backdrop { background: #0006; }
+  .filtros { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .filtros > div { min-width: 180px; }
+  #tBitacora td:first-child { white-space: nowrap; }
+  pre { white-space: pre-wrap; margin: 0; font-size: 12px; max-height: 120px; overflow: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Administración · Cartera DIPIR</h1>
+  <a href="panel.html">Volver al panel</a>
+  <button id="bSalir" type="button">Salir</button>
+</header>
+<main>
+  <section>
+    <h2>Nuevo usuario</h2>
+    <form id="fNuevo" class="grid">
+      <div><label for="nEmail">Correo</label><input id="nEmail" type="email" required></div>
+      <div><label for="nNombre">Nombre</label><input id="nNombre" required></div>
+      <div><label for="nRol">Perfil</label>
+        <select id="nRol"><option value="consulta">Solo consulta</option><option value="editor">Editor (edita gestión de su territorio)</option><option value="admin">Administrador (todo)</option></select></div>
+      <div><label for="nClave">Clave inicial (mín. 12 caracteres)</label><input id="nClave" type="text" minlength="12" required></div>
+      <div style="grid-column: 1 / -1"><label for="nTerr">Territorios (Ctrl o Cmd para elegir varios; una provincia incluye sus comunas)</label>
+        <select id="nTerr" multiple></select></div>
+      <div><button class="acc" type="submit">Crear usuario</button></div>
+    </form>
+    <p class="nota">Entrega la clave inicial por un canal distinto al correo. Administrador y editor reciben además un código por correo cada vez que entran.</p>
+  </section>
+
+  <section>
+    <h2>Usuarios</h2>
+    <table><thead><tr><th>Correo</th><th>Nombre</th><th>Perfil</th><th>Territorios</th><th>Estado</th><th></th></tr></thead><tbody id="tUsuarios"></tbody></table>
+  </section>
+
+  <section>
+    <h2>Bitácora de accesos</h2>
+    <div class="filtros">
+      <div><label for="fUsuario">Usuario</label><select id="fUsuario"><option value="">Todos</option></select></div>
+      <div><label for="fAccion">Acción</label><select id="fAccion"><option value="">Todas</option>
+        <option>inicio_sesion</option><option>intento_fallido</option><option>consulta</option><option>ver</option>
+        <option>crear</option><option>modificar</option><option>eliminar</option><option>carga_automatica</option></select></div>
+      <div><label for="fDesde">Desde</label><input id="fDesde" type="date"></div>
+    </div>
+    <table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Sobre</th><th>IP</th><th>Detalle</th></tr></thead><tbody id="tBitacora"></tbody></table>
+    <p class="nota"><button class="sec" id="bMas" type="button">Ver más</button></p>
+  </section>
+</main>
+
+<dialog id="dEditar">
+  <h2 id="eTitulo">Editar usuario</h2>
+  <form id="fEditar" class="grid" method="dialog">
+    <div><label for="eNombre">Nombre</label><input id="eNombre"></div>
+    <div><label for="eRol">Perfil</label>
+      <select id="eRol"><option value="consulta">Solo consulta</option><option value="editor">Editor</option><option value="admin">Administrador</option></select></div>
+    <div><label for="eActivo">Estado</label><select id="eActivo"><option value="true">Activo</option><option value="false">Desactivado (no puede entrar)</option></select></div>
+    <div><label for="eClave">Nueva clave (vacío = no cambiar)</label><input id="eClave" type="text" minlength="12"></div>
+    <div style="grid-column: 1 / -1"><label for="eTerr">Territorios</label><select id="eTerr" multiple></select></div>
+    <div><button class="acc" id="bGuardar" type="button">Guardar</button> <button class="sec" type="submit">Cancelar</button></div>
+  </form>
+</dialog>
+<div id="msg" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+  const SESION = 'cartera.sesion';
+  const $ = id => document.getElementById(id);
+  let s;
+  try { s = JSON.parse(sessionStorage.getItem(SESION) || 'null'); } catch (_) { s = null; }
+  if (!s || s.rol !== 'admin') { location.replace(s ? 'panel.html' : 'index.html'); return; }
+
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function aviso(t) { const m = $('msg'); m.textContent = t; m.style.display = 'block'; setTimeout(() => { m.style.display = 'none'; }, 3500); }
+  function salir() { sessionStorage.removeItem(SESION); location.replace('index.html'); }
+  $('bSalir').onclick = salir;
+
+  async function api(metodo, ruta, cuerpo) {
+    const r = await fetch(ruta, { method: metodo, cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', Authorization: s.token },
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+    if (r.status === 401) { salir(); throw new Error('sesión vencida'); }
+    const d = r.status === 204 ? null : await r.json().catch(() => null);
+    if (!r.ok) {
+      const campos = d && d.data ? Object.entries(d.data).map(([k, v]) => `${k}: ${v.message}`).join('; ') : '';
+      throw new Error((d && d.message) + (campos ? ` (${campos})` : ''));
+    }
+    return d;
+  }
+  async function todos(col, extra) {
+    let out = [], p = 1;
+    for (;;) {
+      const r = await api('GET', `/api/collections/${col}/records?` + new URLSearchParams(Object.assign({ page: p, perPage: 200, skipTotal: 1 }, extra || {})));
+      out = out.concat(r.items); if (r.items.length < 200) return out; p++;
+    }
+  }
+
+  let territorios = [], nombreTerr = {}, usuarios = [];
+  function opcionesTerr(sel, elegidos) {
+    const porPadre = {};
+    territorios.forEach(t => { (porPadre[t.padre || ''] = porPadre[t.padre || ''] || []).push(t); });
+    Object.values(porPadre).forEach(l => l.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')));
+    const filas = [];
+    const recorrer = (padre, nivel) => (porPadre[padre] || []).forEach(t => {
+      filas.push(`<option value="${t.id}" ${elegidos.includes(t.id) ? 'selected' : ''}>${'   '.repeat(nivel)}${esc(t.nombre)}</option>`);
+      recorrer(t.id, nivel + 1);
+    });
+    recorrer('', 0);
+    sel.innerHTML = filas.join('');
+  }
+  const elegidos = sel => [...sel.selectedOptions].map(o => o.value);
+  const NOMBRE_ROL = { admin: 'Administrador', editor: 'Editor', consulta: 'Solo consulta' };
+
+  function pintarUsuarios() {
+    $('tUsuarios').innerHTML = usuarios.map(u => `<tr class="${u.activo ? '' : 'inactivo'}">
+      <td>${esc(u.email)}</td><td>${esc(u.name)}</td>
+      <td><span class="chip rol-${esc(u.rol)}">${esc(NOMBRE_ROL[u.rol] || u.rol)}</span></td>
+      <td>${u.rol === 'admin' ? '<span class="chip">Todo</span>' : (u.territorios || []).map(id => `<span class="chip">${esc(nombreTerr[id] || id)}</span>`).join('') || '<span class="chip">Ninguno</span>'}</td>
+      <td>${u.activo ? 'Activo' : 'Desactivado'}</td>
+      <td><button class="sec" data-editar="${esc(u.id)}" type="button">Editar</button></td></tr>`).join('');
+    $('fUsuario').innerHTML = '<option value="">Todos</option>' + usuarios.map(u => `<option value="${esc(u.id)}">${esc(u.email)}</option>`).join('');
+  }
+  async function cargarUsuarios() {
+    usuarios = await todos('users', { sort: 'email' });
+    pintarUsuarios();
+  }
+
+  $('fNuevo').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const clave = $('nClave').value;
+    try {
+      await api('POST', '/api/collections/users/records', { email: $('nEmail').value.trim(), name: $('nNombre').value.trim(),
+        rol: $('nRol').value, territorios: elegidos($('nTerr')), activo: true, verified: true,
+        password: clave, passwordConfirm: clave, emailVisibility: true });
+      $('fNuevo').reset(); aviso('Usuario creado'); cargarUsuarios();
+    } catch (e) { aviso('No se pudo crear: ' + e.message); }
+  });
+
+  let editando = null;
+  $('tUsuarios').addEventListener('click', ev => {
+    const id = ev.target.dataset && ev.target.dataset.editar; if (!id) return;
+    editando = usuarios.find(u => u.id === id);
+    $('eTitulo').textContent = editando.email;
+    $('eNombre').value = editando.name || ''; $('eRol').value = editando.rol; $('eActivo').value = String(!!editando.activo);
+    $('eClave').value = ''; opcionesTerr($('eTerr'), editando.territorios || []);
+    $('dEditar').showModal();
+  });
+  $('bGuardar').onclick = async () => {
+    if (editando.id === s.id && ($('eRol').value !== 'admin' || $('eActivo').value !== 'true')) {
+      if (!confirm('Vas a quitarte el acceso de administrador. ¿Seguro?')) return;
+    }
+    const cuerpo = { name: $('eNombre').value.trim(), rol: $('eRol').value, activo: $('eActivo').value === 'true', territorios: elegidos($('eTerr')) };
+    const clave = $('eClave').value;
+    if (clave) { cuerpo.password = clave; cuerpo.passwordConfirm = clave; }
+    try { await api('PATCH', `/api/collections/users/records/${editando.id}`, cuerpo); $('dEditar').close(); aviso('Cambios guardados'); cargarUsuarios(); }
+    catch (e) { aviso('No se pudo guardar: ' + e.message); }
+  };
+
+  /* --- bitácora --- */
+  let pagina = 1;
+  function filtroBitacora() {
+    const f = [];
+    if ($('fUsuario').value) f.push(`usuario = "${$('fUsuario').value.replace(/"/g, '')}"`);
+    if ($('fAccion').value) f.push(`accion = "${$('fAccion').value.replace(/"/g, '')}"`);
+    if ($('fDesde').value) f.push(`fecha >= "${$('fDesde').value} 00:00:00"`);
+    return f.join(' && ');
+  }
+  function resumen(r) {
+    const d = r.detalle || {};
+    if (r.accion === 'consulta') return `${d.cantidad ?? ''} registros${d.filtro ? ' · filtro: ' + d.filtro : ''}`;
+    if (r.accion === 'carga_automatica') return (d.ok ? 'OK' : 'ERROR') + '\n' + (d.salida || d.error || '');
+    return Object.keys(d).length ? JSON.stringify(d) : '';
+  }
+  async function cargarBitacora(mas) {
+    pagina = mas ? pagina + 1 : 1;
+    const r = await api('GET', '/api/collections/bitacora/records?' + new URLSearchParams({ page: pagina, perPage: 100, sort: '-fecha', filter: filtroBitacora(), skipTotal: 1 }));
+    const filas = r.items.map(x => `<tr><td>${esc((x.fecha || '').slice(0, 19).replace('T', ' '))}</td><td>${esc(x.correo)}</td>
+      <td>${esc(x.accion)}</td><td>${esc(x.coleccion)}</td><td>${esc(x.ip)}</td><td><pre>${esc(resumen(x))}</pre></td></tr>`).join('');
+    $('tBitacora').innerHTML = (mas ? $('tBitacora').innerHTML : '') + filas;
+    $('bMas').hidden = r.items.length < 100;
+  }
+  ['fUsuario', 'fAccion', 'fDesde'].forEach(id => $(id).addEventListener('change', () => cargarBitacora(false)));
+  $('bMas').onclick = () => cargarBitacora(true);
+
+  (async () => {
+    try {
+      territorios = await todos('territorios', { fields: 'id,nombre,tipo,padre' });
+      territorios.forEach(t => { nombreTerr[t.id] = t.nombre; });
+      opcionesTerr($('nTerr'), []);
+      await cargarUsuarios();
+      await cargarBitacora(false);
+    } catch (e) { aviso('Error: ' + e.message); }
+  })();
+})();
+</script>
+</body>
+</html>

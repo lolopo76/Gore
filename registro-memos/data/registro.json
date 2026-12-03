@@ -1760,6 +1760,22 @@
    "sagir": "No",
    "obs": "Remesa - Final",
    "revisar": false
+  },
+  {
+   "id": 109,
+   "memo": 324228,
+   "fecha": "",
+   "deriv": "DEIN",
+   "memo_ut": 2327,
+   "fecha_ut": "2026-12-03",
+   "ut": "MUNICIPALIDAD DE BUIN",
+   "bip": 40050917,
+   "materia": "Rendicion",
+   "monto": 4172259,
+   "asociado": "",
+   "sagir": "No",
+   "obs": "Rendición Especial",
+   "revisar": false
   }
  ],
  "catalogo": {

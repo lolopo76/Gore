@@ -111,13 +111,13 @@ h3{color:var(--brand);margin:20px 0 8px;font-size:15px}
       <label>Año<select id="fAnio"></select></label>
       <label>Mes<select id="fMes"></select></label>
       <label>U.T.<select id="fUT"></select></label>
-      <label>SAGIR<select id="fSagir"><option value="">Todas</option><option>Sí</option><option value="pend">Pendiente</option></select></label>
+      <label>SAGIR<select id="fSagir"><option value="">Todas</option><option>Sí</option><option value="pend">Pendiente</option><option>N/A</option></select></label>
       <label>&nbsp;<span><input type="checkbox" id="fRev"> Solo por revisar</span></label>
       <span class="sp" style="flex:1"></span>
       <button class="b b2" id="btnCSV">Descargar Excel (CSV)</button>
     </div>
     <div class="small" id="cuenta"></div>
-    <div class="leyenda"><span><i style="background:#c8e6c9"></i>Cargado en SAGIR</span><span><i style="background:#1565c0"></i>Pendiente SAGIR</span><span><i style="background:#27ddf5"></i>Garantía</span><span><i style="background:#e6007e"></i>Monto sobre $200.000.000</span><span><i style="background:#d32f2f"></i>Rectificación</span><span><i style="background:#fff;box-shadow:inset 4px 0 0 #eb4606"></i>⚠ Por revisar</span></div>
+    <div class="leyenda"><span><i style="background:#c8e6c9"></i>Cargado en SAGIR o N/A (DEJUR)</span><span><i style="background:#1565c0"></i>Pendiente SAGIR</span><span><i style="background:#27ddf5"></i>Garantía</span><span><i style="background:#e6007e"></i>Monto sobre $200.000.000</span><span><i style="background:#d32f2f"></i>Rectificación</span><span><i style="background:#fff;box-shadow:inset 4px 0 0 #eb4606"></i>⚠ Por revisar</span></div>
     <div class="wrapt"><table id="tReg"><thead><tr>
       <th>N°</th><th>BIP</th><th>IDDOC</th><th>Fecha SAGIR</th><th>Deriv.</th><th>Memo U.T.</th><th>Fecha U.T.</th><th>U.T.</th><th>Materia</th><th>Monto $</th><th>Asociado / rectifica</th><th>SAGIR</th><th>Obs.</th>
     </tr></thead><tbody></tbody></table></div>
@@ -137,7 +137,7 @@ h3{color:var(--brand);margin:20px 0 8px;font-size:15px}
     </div>
     <div id="iCab" style="font-weight:600;margin:4px 0"></div>
     <div class="kpis" id="iKpis"></div>
-    <div class="leyenda"><span><i style="background:#c8e6c9"></i>Cargado en SAGIR</span><span><i style="background:#1565c0"></i>Pendiente SAGIR</span><span><i style="background:#27ddf5"></i>Garantía</span><span><i style="background:#e6007e"></i>Monto sobre $200.000.000</span><span><i style="background:#d32f2f"></i>Rectificación</span></div>
+    <div class="leyenda"><span><i style="background:#c8e6c9"></i>Cargado en SAGIR o N/A (DEJUR)</span><span><i style="background:#1565c0"></i>Pendiente SAGIR</span><span><i style="background:#27ddf5"></i>Garantía</span><span><i style="background:#e6007e"></i>Monto sobre $200.000.000</span><span><i style="background:#d32f2f"></i>Rectificación</span></div>
     <div class="wrapt"><table id="tInf"><thead><tr>
       <th>N°</th><th>BIP</th><th>IDDOC</th><th>Fecha SAGIR</th><th>Deriv.</th><th>Memo U.T.</th><th>Fecha U.T.</th><th>U.T.</th><th>Materia</th><th>Monto $</th><th>SAGIR</th>
     </tr></thead><tbody></tbody></table></div>
@@ -160,7 +160,7 @@ h3{color:var(--brand);margin:20px 0 8px;font-size:15px}
     <label>Memo U.T. N°<input name="memo_ut" inputmode="numeric"></label>
     <label>Fecha memo U.T.<input name="fecha_ut" type="date"></label>
     <label class="c2">U.T.<input name="ut" list="lUT"></label>
-    <label>Carga SAGIR<select name="sagir"><option value=""></option><option>Sí</option><option>No</option></select></label>
+    <label>Carga SAGIR<select name="sagir"><option value=""></option><option>Sí</option><option>No</option><option>N/A</option></select></label>
     <label class="c2">Monto $<input name="monto" inputmode="numeric" placeholder="solo números"></label>
     <label>Fecha SAGIR<input name="fecha" type="date"></label>
     <div class="c4 proy" id="proy"></div>
@@ -283,14 +283,16 @@ function llenarFiltros(){
 function filtrar(){
   const t=$('fTxt').value.toLowerCase().trim(),a=+$('fAnio').value,m=+$('fMes').value,u=$('fUT').value,s=$('fSagir').value,rv=$('fRev').checked;
   return db.gestiones.filter(g=>(!a||anioDe(g)===a)&&(!m||mesDe(g)===m)&&(!u||g.ut===u)
-    &&(!s||(s==='pend'?g.sagir!=='Sí':g.sagir===s))&&(!rv||g.revisar)
+    &&(!s||(s==='pend'?!['Sí','N/A'].includes(estSagir(g)):estSagir(g)===s))&&(!rv||g.revisar)
     &&(!t||[g.memo,g.memo_ut,g.bip,g.materia,g.obs,g.asociado,g.ut].join(' ').toLowerCase().includes(t)));
 }
 const orden=a=>a.slice().sort((x,y)=>fechaRef(x).localeCompare(fechaRef(y))||(+x.memo||0)-(+y.memo||0)||x.id-y.id);
-const sagirTag=g=>g.sagir==='Sí'?'<b>Sí</b>':(g.sagir==='No'?'No':'Pend.');
+// Los memos derivados a DEJUR no se suben a SAGIR: su estado es N/A (no aplica)
+const estSagir=g=>g.deriv==='DEJUR'?'N/A':g.sagir;
+const sagirTag=g=>{const v=estSagir(g);return v==='Sí'?'<b>Sí</b>':v==='N/A'?'N/A':(v==='No'?'No':'Pend.')};
 const MONTO_ALTO=200000000;
 const esRect=g=>/rectific/i.test([g.materia,g.asociado,g.obs].join(' '));
-const colorFila=g=>esRect(g)?'c-rect':(+g.monto||0)>MONTO_ALTO?'c-alto':/garant/i.test(g.materia||'')?'c-gar':(g.sagir==='Sí'?'c-ok':'c-no');
+const colorFila=g=>esRect(g)?'c-rect':(+g.monto||0)>MONTO_ALTO?'c-alto':/garant/i.test(g.materia||'')?'c-gar':(['Sí','N/A'].includes(estSagir(g))?'c-ok':'c-no');
 
 /* ---------- Vistas ---------- */
 function render(){renderRegistro();renderInforme();renderResumen()}
@@ -305,9 +307,9 @@ function renderRegistro(){
 function renderInforme(){
   const a=+$('iAnio').value,m=+$('iMes').value,u=$('iUT').value;
   const l=orden(db.gestiones.filter(g=>anioDe(g)===a&&mesDe(g)===m&&(!u||g.ut===u)));
-  const sag=l.filter(g=>g.sagir==='Sí').length, monto=l.reduce((s,g)=>s+(+g.monto||0),0);
+  const sag=l.filter(g=>estSagir(g)==='Sí').length, na=l.filter(g=>estSagir(g)==='N/A').length, monto=l.reduce((s,g)=>s+(+g.monto||0),0);
   $('iCab').textContent=`Período: ${MESES[m-1]} de ${a}${u?' · '+corto(u):''} · Funcionario: ${$('iFunc').value}`;
-  $('iKpis').innerHTML=[['Total gestiones',l.length],['Cargadas en SAGIR',sag],['Pendientes SAGIR',l.length-sag],['Monto tramitado',fmt$(monto)],['% carga SAGIR',l.length?Math.round(sag/l.length*100)+'%':'–']]
+  $('iKpis').innerHTML=[['Total gestiones',l.length],['Cargadas en SAGIR',sag],['Pendientes SAGIR',l.length-sag-na],['Monto tramitado',fmt$(monto)],['% carga SAGIR',l.length-na?Math.round(sag/(l.length-na)*100)+'%':'–']]
     .map(([t,v])=>`<div class="kpi"><span>${t}</span><b>${v}</b></div>`).join('');
   $('tInf').tBodies[0].innerHTML=l.map((g,i)=>`<tr class="${colorFila(g)}"><td>${i+1}</td><td>${esc(g.bip)}</td><td>${fmtN(g.memo)}</td><td>${fmtD(g.fecha)}</td><td>${esc(g.deriv)}</td><td>${fmtN(g.memo_ut)}</td><td>${fmtD(g.fecha_ut)}</td><td>${esc(corto(g.ut))}</td><td>${esc(g.materia)}</td><td class="num">${fmt$(g.monto)}</td><td>${sagirTag(g)}</td></tr>`).join('')
     ||'<tr><td colspan="12" class="small">Sin gestiones en el período.</td></tr>';
@@ -348,14 +350,15 @@ F().bip.addEventListener('input',mostrarProy);
 // Fecha SAGIR: en blanco mientras no esté cargado; al pasar a "Sí" toma la fecha del día del cambio.
 let sagirPrev='';
 const hoyLocal=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-function ajustarFechaSagir(){const e=F(),si=e.sagir.value==='Sí';if(!si)e.fecha.value='';e.fecha.disabled=!si}
+function ajustarFechaSagir(){const e=F();if(e.deriv.value==='DEJUR')e.sagir.value='N/A';const si=e.sagir.value==='Sí';if(!si)e.fecha.value='';e.fecha.disabled=!si}
+F().deriv.addEventListener('change',()=>{const e=F();if(e.deriv.value==='DEJUR')e.sagir.value='N/A';else if(e.sagir.value==='N/A')e.sagir.value='No';sagirPrev=e.sagir.value;ajustarFechaSagir()});
 F().sagir.addEventListener('change',()=>{const e=F();if(e.sagir.value==='Sí'&&sagirPrev!=='Sí')e.fecha.value=hoyLocal();sagirPrev=e.sagir.value;ajustarFechaSagir()});
 $('frm').addEventListener('submit',async ev=>{
   ev.preventDefault(); const e=F();
   const num=v=>{v=String(v).replace(/[^\d]/g,'');return v?+v:''};
   const g={memo:num(e.memo.value),fecha:e.sagir.value==='Sí'?e.fecha.value:'',deriv:e.deriv.value,memo_ut:num(e.memo_ut.value),fecha_ut:e.fecha_ut.value,
     ut:e.ut.value.trim().toUpperCase(),bip:num(e.bip.value),materia:e.materia.value.trim(),monto:num(e.monto.value),
-    asociado:e.asociado.value.trim(),sagir:e.sagir.value,obs:e.obs.value.trim(),revisar:e.revisar.checked};
+    asociado:e.asociado.value.trim(),sagir:e.deriv.value==='DEJUR'?'N/A':e.sagir.value,obs:e.obs.value.trim(),revisar:e.revisar.checked};
   if(!g.fecha&&!g.fecha_ut){alert(g.sagir==='Sí'?'Ingresa la Fecha SAGIR.':'Ingresa la fecha del memo U.T. (la Fecha SAGIR queda en blanco hasta que se cargue).');return}
   let msg;
   if(editId){const i=db.gestiones.findIndex(x=>x.id===editId);db.gestiones[i]={id:editId,...g};msg=`Registro: edita memo ${g.memo||g.memo_ut}`}

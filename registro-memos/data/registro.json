@@ -1776,6 +1776,22 @@
    "sagir": "No",
    "obs": "Rendición Especial",
    "revisar": false
+  },
+  {
+   "id": 110,
+   "memo": 324233,
+   "fecha": "",
+   "deriv": "DEIN",
+   "memo_ut": 2328,
+   "fecha_ut": "2026-12-03",
+   "ut": "MUNICIPALIDAD DE BUIN",
+   "bip": 40050917,
+   "materia": "Remesa",
+   "monto": 28046813,
+   "asociado": "",
+   "sagir": "No",
+   "obs": "Remesa Especial Autorizado por Gabriel solicitud del 41% de la remesa solicitada.",
+   "revisar": false
   }
  ],
  "catalogo": {

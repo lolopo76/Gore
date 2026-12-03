@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-02",
+ "actualizado": "2026-12-03",
  "gestiones": [
   {
    "id": 1,
@@ -1727,6 +1727,22 @@
    "asociado": "",
    "sagir": "No",
    "obs": "Modificación de Convenio",
+   "revisar": false
+  },
+  {
+   "id": 107,
+   "memo": 324213,
+   "fecha": "",
+   "deriv": "DEIN",
+   "memo_ut": 2325,
+   "fecha_ut": "2026-12-03",
+   "ut": "MUNICIPALIDAD DE BUIN",
+   "bip": 40052870,
+   "materia": "Rendicion",
+   "monto": 62767512,
+   "asociado": "",
+   "sagir": "No",
+   "obs": "2da. Rendicion",
    "revisar": false
   }
  ],

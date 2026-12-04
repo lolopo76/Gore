@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-03",
+ "actualizado": "2026-12-04",
  "gestiones": [
   {
    "id": 1,
@@ -1780,7 +1780,7 @@
   {
    "id": 110,
    "memo": 324233,
-   "fecha": "",
+   "fecha": "2026-12-04",
    "deriv": "DEIN",
    "memo_ut": 2328,
    "fecha_ut": "2026-12-03",
@@ -1789,7 +1789,7 @@
    "materia": "Remesa",
    "monto": 28046813,
    "asociado": "",
-   "sagir": "No",
+   "sagir": "Sí",
    "obs": "Remesa Especial Autorizado por Gabriel solicitud del 41% de la remesa solicitada.",
    "revisar": false
   }

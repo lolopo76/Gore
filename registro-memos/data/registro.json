@@ -1732,7 +1732,7 @@
   {
    "id": 107,
    "memo": 324213,
-   "fecha": "",
+   "fecha": "2026-12-07",
    "deriv": "DEIN",
    "memo_ut": 2325,
    "fecha_ut": "2026-12-03",
@@ -1741,7 +1741,7 @@
    "materia": "Rendicion",
    "monto": 62767512,
    "asociado": "",
-   "sagir": "No",
+   "sagir": "Sí",
    "obs": "2da. Rendicion",
    "revisar": false
   },

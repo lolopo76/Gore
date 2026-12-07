@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-04",
+ "actualizado": "2026-12-07",
  "gestiones": [
   {
    "id": 1,
@@ -1748,7 +1748,7 @@
   {
    "id": 108,
    "memo": 324214,
-   "fecha": "",
+   "fecha": "2026-12-07",
    "deriv": "DEIN",
    "memo_ut": 2326,
    "fecha_ut": "2026-12-03",
@@ -1757,7 +1757,7 @@
    "materia": "3ra. Remesa",
    "monto": 15688174,
    "asociado": "",
-   "sagir": "No",
+   "sagir": "Sí",
    "obs": "Remesa - Final",
    "revisar": false
   },

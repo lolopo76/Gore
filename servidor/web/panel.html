@@ -716,13 +716,25 @@ const PIVL = {tr:'Transferido',re:'Rendido',pa:'Pagado',tra:'En trámite',dev:'D
 /* ---------- informe para reunión con la unidad técnica (proyectable / imprimible) ---------- */
 function renderInforme(){
   const box=$('inf'); if(!box) return;
-  const st=state._inf||(state._inf={ut:'', sub:'', cerr:false, sec:'res', open:{}});
+  try{ renderInforme0(box); }catch(e){ console.error(e); box.insertAdjacentHTML('afterbegin',`<p class="empty" style="padding:8px;color:#b00">No se pudo actualizar el informe: ${esc(e.message||e)}</p>`); }
+}
+function renderInforme0(box){
+  const st=state._inf||(state._inf={ut:'', sub:'', est:'', cerr:false, sec:'res', open:{}});
   const uts=[...new Set(state.projects.map(p=>p.unidadTecnica).filter(Boolean))].sort();
   if(!uts.length){ box.innerHTML='<p class="empty" style="padding:12px">Sin datos cargados.</p>'; return; }
-  if(!uts.includes(st.ut)) st.ut = uts.includes($('fU').value) ? $('fU').value : uts[0];
+  /* selección propia del informe (unidad técnica, subtítulo, estado del proyecto), independiente de "Buscar y filtrar" */
+  if(!uts.includes(st.ut)) st.ut=uts[0];
   const u=st.ut, corte=state.meta?.cargado ? fmtD(state.meta.cargado.slice(0,10)) : '';
-  const P=state.projects.filter(p=>p.unidadTecnica===u && (st.cerr || grupoDe(sitDe(p))!=='cerrado') && (!st.sub || (st.sub==='33' ? p.sub==='33' : p.sub!=='33')));
+  const skE=p=>String(sitDe(p)||'').trim().toUpperCase();
+  const PU=state.projects.filter(p=>p.unidadTecnica===u);
+  const subsU=[...new Set(PU.map(p=>String(p.sub||'')))].filter(Boolean).sort((a,b)=>(+a||999)-(+b||999));
+  if(st.sub && !subsU.includes(st.sub)) st.sub='';
+  const estU=[...new Set(PU.filter(p=>!st.sub||p.sub===st.sub).map(skE))].filter(Boolean);
+  if(st.est && !estU.includes(st.est)) st.est='';
+  const P=PU.filter(p=>(!st.sub||p.sub===st.sub) && (st.est ? skE(p)===st.est : (st.cerr || grupoDe(sitDe(p))!=='cerrado')));
   const mv=vivos().filter(x=>x.origen!=='Panel' && P.some(p=>p.bip===x.bip));
+  const filtTxt=[st.sub&&('Subtítulo '+st.sub), st.est&&('Estado '+sitLabel(st.est))].filter(Boolean);
+  const perInf='todo el período';
   const mvDe=b=>mv.filter(x=>x.bip===b);
   const n$=v=>{ v=Math.round(v||0); return v<0?`(${(-v).toLocaleString('es-CL')})`:v.toLocaleString('es-CL'); };
   const mm=v=>(Math.round((v||0)/1e6)).toLocaleString('es-CL');
@@ -749,8 +761,9 @@ function renderInforme(){
     return h; };
   const fnS = L => { const r=cols33(L); return r; };
   let mx='';
-  if(T.length) mx+=filas(T,'s33','Subtítulo 33 · Transferencias',fnS);
-  [...new Set(G.map(p=>p.sub))].sort().forEach(sb=>{ mx+=filas(G.filter(p=>p.sub===sb),'s'+sb,`Subtítulo ${esc(sb)} · Pagos`,fnS); });
+  /* subtítulos de menor a mayor: 22, 29, 31, 33 */
+  [...new Set(P.map(p=>p.sub))].sort((a,b)=>(+a||999)-(+b||999)||String(a).localeCompare(String(b))).forEach(sb=>{
+    mx+= sb==='33' ? filas(T,'s33','Subtítulo 33 · Transferencias',fnS) : filas(G.filter(p=>p.sub===sb),'s'+sb,`Subtítulo ${esc(sb)} · Pagos`,fnS); });
   const tot=cols33(P);
   const resumen=`<div class="vis"><h4>Estado de la cartera</h4><div class="scr"><table class="mx"><thead><tr><th class="l">Descripción</th><th>N° proy. / Sub.</th><th>Monto proyecto</th><th>Transferido / pagado</th><th>% Avance fin.</th><th>Rendido</th><th>% Rendido</th><th>Por rendir</th><th>Saldo por transferir / pagar</th><th>En trámite</th></tr></thead>
     <tbody>${mx}<tr class="mtot"><td class="l">Total</td>${tot.map(v=>`<td>${v}</td>`).join('')}</tr></tbody></table></div>
@@ -799,9 +812,10 @@ function renderInforme(){
     pd+=`<tr class="n1"><td class="l">${tg(id)}${ALERTAS[k].label}</td><td>${L.length}</td><td></td></tr>`+L.map(p=>`<tr class="n3${hid(id)}" data-p="${id}"><td class="l"><span class="bip open" data-open="${esc(p.bip)}">${esc(p.bip)}</span> ${esc(p.nombre)}</td><td>${esc(p.sub)}</td><td class="l">${det(p,k)}</td></tr>`).join(''); });
   const puntos=`<div class="vis"><h4>Puntos para decidir</h4><div class="scr"><table class="mx"><thead><tr><th class="l">Tema / iniciativa</th><th>Sub.</th><th class="l">Detalle</th></tr></thead><tbody>${pd||'<tr><td class="l" colspan="3">Sin contratos vencidos, obras paralizadas, memos devueltos o rechazados ni trámites detenidos.</td></tr>'}</tbody></table></div></div>`;
   const SEC={res:'Resumen', cart:'Cartera por proyecto', dec:'Puntos para decidir'};
-  box.innerHTML=`<div class="bar-top"><div class="logo"><b>GORE</b><small>Región Metropolitana</small></div><h1>Cartera por Unidad Técnica<span>Provincia de Maipo · datos al ${corte}</span></h1>
+  box.innerHTML=`<div class="bar-top"><div class="logo"><b>GORE</b><small>Región Metropolitana</small></div><h1>Cartera por Unidad Técnica<span>Provincia de Maipo · datos al ${corte}${filtTxt.length?' · '+esc(filtTxt.join(' · ')):''}</span></h1>
       <label class="slc">Unidad técnica<select data-inf="ut">${uts.map(x=>`<option value="${esc(x)}"${x===u?' selected':''}>${esc(utNom(x))}</option>`).join('')}</select></label>
-      <label class="slc">Subtítulo<select data-inf="sub"><option value="">Todos</option><option value="33"${st.sub==='33'?' selected':''}>33 · Transferencias</option><option value="pagos"${st.sub==='pagos'?' selected':''}>22, 29 y 31 · Pagos</option></select></label>
+      <label class="slc">Subtítulo<select data-inf="sub"><option value="">Todos</option>${subsU.map(v=>`<option value="${esc(v)}"${st.sub===v?' selected':''}>${esc(v)} · ${v==='33'?'Transferencias':'Pagos'}</option>`).join('')}</select></label>
+      <label class="slc">Estado del proyecto<select data-inf="est"><option value="">Todos</option>${estadosDe(PU.filter(p=>!st.sub||p.sub===st.sub)).map(v=>`<option value="${esc(v)}"${st.est===v?' selected':''}>${esc(sitLabel(v))}</option>`).join('')}</select></label>
       <label class="slc">Proyectos<select data-inf="cerr"><option value="">Vigentes</option><option value="1"${st.cerr?' selected':''}>Incluir cerrados</option></select></label></div>
     <div class="navb">${Object.entries(SEC).map(([k,t])=>`<button type="button" data-isec="${k}" class="${st.sec===k?'on':''}">${t}</button>`).join('')}<span class="sp"></span><button type="button" class="pr" data-iprint>Imprimir o guardar PDF</button></div>
     <section class="sec${st.sec==='res'?' on':''}">${resumen}<div class="row3">${graf}${d1}${d2}</div></section>
@@ -814,8 +828,15 @@ document.addEventListener('click', e=>{
   const s=e.target.closest('[data-isec]'); if(s){ st.sec=s.dataset.isec; renderInforme(); return; }
   if(e.target.closest('[data-iprint]')){ window.print(); }
 });
-document.addEventListener('input', e=>{ const k=e.target.dataset?.inf; if(!k || !state._inf) return; const st=state._inf;
-  if(k==='ut') st.ut=e.target.value; if(k==='sub') st.sub=e.target.value; if(k==='cerr') st.cerr=!!e.target.value; renderInforme(); });
+function infSel(e){ const k=e.target.dataset?.inf; if(!k || !state._inf) return; const st=state._inf, v=e.target.value;
+  if(k==='cerr'){ if(st.cerr===!!v) return; st.cerr=!!v; }
+  else if(k==='ut'){ if(st.ut===v) return; st.ut=v; st.sub=''; st.est=''; st.open={}; }
+  else if(k==='sub'){ if(st.sub===v) return; st.sub=v; st.est=''; }
+  else if(k==='est'){ if(st.est===v) return; st.est=v; }
+  else return;
+  setTimeout(renderInforme,0); }
+document.addEventListener('change', infSel);
+document.addEventListener('input', infSel);
 
 /* el tipo depende del subtítulo: 33 tiene transferencias y rendiciones; 22, 29 y 31 solo pagos */
 function syncTipos(){ const s=$('fS').value, el=$('fT'), cur=el.value;

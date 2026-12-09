@@ -755,8 +755,9 @@ function renderInforme(){
     return h; };
   const fnS = L => { const r=cols33(L); return r; };
   let mx='';
-  if(T.length) mx+=filas(T,'s33','Subtítulo 33 · Transferencias',fnS);
-  [...new Set(G.map(p=>p.sub))].sort().forEach(sb=>{ mx+=filas(G.filter(p=>p.sub===sb),'s'+sb,`Subtítulo ${esc(sb)} · Pagos`,fnS); });
+  /* subtítulos de menor a mayor: 22, 29, 31, 33 */
+  [...new Set(P.map(p=>p.sub))].sort((a,b)=>(+a||999)-(+b||999)||String(a).localeCompare(String(b))).forEach(sb=>{
+    mx+= sb==='33' ? filas(T,'s33','Subtítulo 33 · Transferencias',fnS) : filas(G.filter(p=>p.sub===sb),'s'+sb,`Subtítulo ${esc(sb)} · Pagos`,fnS); });
   const tot=cols33(P);
   const resumen=`<div class="vis"><h4>Estado de la cartera</h4><div class="scr"><table class="mx"><thead><tr><th class="l">Descripción</th><th>N° proy. / Sub.</th><th>Monto proyecto</th><th>Transferido / pagado</th><th>% Avance fin.</th><th>Rendido</th><th>% Rendido</th><th>Por rendir</th><th>Saldo por transferir / pagar</th><th>En trámite</th></tr></thead>
     <tbody>${mx}<tr class="mtot"><td class="l">Total</td>${tot.map(v=>`<td>${v}</td>`).join('')}</tr></tbody></table></div>

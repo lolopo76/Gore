@@ -715,10 +715,20 @@ function renderInforme(){
   const st=state._inf||(state._inf={ut:'', sub:'', cerr:false, sec:'res', open:{}});
   const uts=[...new Set(state.projects.map(p=>p.unidadTecnica).filter(Boolean))].sort();
   if(!uts.length){ box.innerHTML='<p class="empty" style="padding:12px">Sin datos cargados.</p>'; return; }
-  if(!uts.includes(st.ut)) st.ut = uts.includes($('fU').value) ? $('fU').value : uts[0];
+  /* el informe sigue la barra "Buscar y filtrar": unidad técnica (o la comuna), subtítulo, estado, búsqueda y período */
+  const fu=$('fU').value, fc=$('fC').value;
+  if (fu && uts.includes(fu)) st.ut=fu;
+  else if (fc){ const n={}; state.projects.filter(p=>p.comuna===fc&&p.unidadTecnica).forEach(p=>n[p.unidadTecnica]=(n[p.unidadTecnica]||0)+1);
+    const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]; if(top) st.ut=top; }
+  if (!fu && $('lk').value.trim()){ const hit=state.projects.find(p=>projOk(p)&&textProj(p)); if(hit && !state.projects.some(p=>p.unidadTecnica===st.ut&&projOk(p)&&textProj(p))) st.ut=hit.unidadTecnica; }
+  if(!uts.includes(st.ut)) st.ut=uts[0];
   const u=st.ut, corte=state.meta?.cargado ? fmtD(state.meta.cargado.slice(0,10)) : '';
-  const P=state.projects.filter(p=>p.unidadTecnica===u && (st.cerr || grupoDe(sitDe(p))!=='cerrado') && (!st.sub || (st.sub==='33' ? p.sub==='33' : p.sub!=='33')));
-  const mv=vivos().filter(x=>x.origen!=='Panel' && P.some(p=>p.bip===x.bip));
+  const P=state.projects.filter(p=>p.unidadTecnica===u && (st.cerr || grupoDe(sitDe(p))!=='cerrado') && projOk(p) && textProj(p));
+  const pd0=state.desde||'', ph0=state.hasta||'';
+  const enPer=x=>{ if(!pd0&&!ph0) return true; const fm=fechaMov(x); return !!fm && (!pd0||fm>=pd0) && (!ph0||fm<=ph0); };
+  const mv=vivos().filter(x=>x.origen!=='Panel' && P.some(p=>p.bip===x.bip) && enPer(x));
+  const ff=F(), filtTxt=[ff.s&&('Subtítulo '+ff.s), ff.c&&('Comuna '+ff.c), ff.i&&('Estado '+sitLabel(ff.i)), ff.t&&('Búsqueda «'+ff.t+'»')].filter(Boolean);
+  const perInf = state.per==='todo'||(!pd0&&!ph0) ? 'todo el período' : `${(PER[state.per]||'Período').toLowerCase()} (${fmtD(pd0)} al ${fmtD(ph0)})`;
   const mvDe=b=>mv.filter(x=>x.bip===b);
   const n$=v=>{ v=Math.round(v||0); return v<0?`(${(-v).toLocaleString('es-CL')})`:v.toLocaleString('es-CL'); };
   const mm=v=>(Math.round((v||0)/1e6)).toLocaleString('es-CL');
@@ -795,9 +805,9 @@ function renderInforme(){
     pd+=`<tr class="n1"><td class="l">${tg(id)}${ALERTAS[k].label}</td><td>${L.length}</td><td></td></tr>`+L.map(p=>`<tr class="n3${hid(id)}" data-p="${id}"><td class="l"><span class="bip open" data-open="${esc(p.bip)}">${esc(p.bip)}</span> ${esc(p.nombre)}</td><td>${esc(p.sub)}</td><td class="l">${det(p,k)}</td></tr>`).join(''); });
   const puntos=`<div class="vis"><h4>Puntos para decidir</h4><div class="scr"><table class="mx"><thead><tr><th class="l">Tema / iniciativa</th><th>Sub.</th><th class="l">Detalle</th></tr></thead><tbody>${pd||'<tr><td class="l" colspan="3">Sin contratos vencidos, obras paralizadas, memos devueltos o rechazados ni trámites detenidos.</td></tr>'}</tbody></table></div></div>`;
   const SEC={res:'Resumen', cart:'Cartera por proyecto', dec:'Puntos para decidir'};
-  box.innerHTML=`<div class="bar-top"><div class="logo"><b>GORE</b><small>Región Metropolitana</small></div><h1>Cartera por Unidad Técnica<span>Provincia de Maipo · datos al ${corte}</span></h1>
+  box.innerHTML=`<div class="bar-top"><div class="logo"><b>GORE</b><small>Región Metropolitana</small></div><h1>Cartera por Unidad Técnica<span>Provincia de Maipo · datos al ${corte} · movimientos: ${esc(perInf)}${filtTxt.length?' · '+esc(filtTxt.join(' · ')):''}</span></h1>
       <label class="slc">Unidad técnica<select data-inf="ut">${uts.map(x=>`<option value="${esc(x)}"${x===u?' selected':''}>${esc(utNom(x))}</option>`).join('')}</select></label>
-      <label class="slc">Subtítulo<select data-inf="sub"><option value="">Todos</option><option value="33"${st.sub==='33'?' selected':''}>33 · Transferencias</option><option value="pagos"${st.sub==='pagos'?' selected':''}>22, 29 y 31 · Pagos</option></select></label>
+      <label class="slc">Subtítulo<select data-inf="sub">${[['','Todos'],['22','22 · Pagos'],['29','29 · Pagos'],['31','31 · Pagos'],['33','33 · Transferencias']].map(([v,t])=>`<option value="${v}"${$('fS').value===v?' selected':''}>${t}</option>`).join('')}</select></label>
       <label class="slc">Proyectos<select data-inf="cerr"><option value="">Vigentes</option><option value="1"${st.cerr?' selected':''}>Incluir cerrados</option></select></label></div>
     <div class="navb">${Object.entries(SEC).map(([k,t])=>`<button type="button" data-isec="${k}" class="${st.sec===k?'on':''}">${t}</button>`).join('')}<span class="sp"></span><button type="button" class="pr" data-iprint>Imprimir o guardar PDF</button></div>
     <section class="sec${st.sec==='res'?' on':''}">${resumen}<div class="row3">${graf}${d1}${d2}</div></section>
@@ -811,7 +821,11 @@ document.addEventListener('click', e=>{
   if(e.target.closest('[data-iprint]')){ window.print(); }
 });
 document.addEventListener('input', e=>{ const k=e.target.dataset?.inf; if(!k || !state._inf) return; const st=state._inf;
-  if(k==='ut') st.ut=e.target.value; if(k==='sub') st.sub=e.target.value; if(k==='cerr') st.cerr=!!e.target.value; renderInforme(); });
+  if(k==='cerr'){ st.cerr=!!e.target.value; renderInforme(); return; }
+  /* unidad técnica y subtítulo son los mismos filtros de la barra "Buscar y filtrar" */
+  if(k==='ut'){ st.ut=e.target.value; const sel=$('fU'); $('fC').value=''; fillFilters(); sel.value=[...sel.options].some(o=>o.value===st.ut)?st.ut:''; }
+  if(k==='sub'){ $('fS').value=e.target.value; }
+  onFiltro(); });
 
 /* el tipo depende del subtítulo: 33 tiene transferencias y rendiciones; 22, 29 y 31 solo pagos */
 function syncTipos(){ const s=$('fS').value, el=$('fT'), cur=el.value;
@@ -1177,7 +1191,7 @@ function setPer(k){
 }
 function onFiltro(){ syncScope(); syncTipos(); fillFilters(); state.filter.alerta=''; state.comentando=null;
   try{ localStorage.setItem('cm-sub',$('fS').value); }catch(_){}
-  renderTotals(); renderLive(); renderCargas(); }
+  renderTotals(); renderLive(); renderCargas(); try{renderInforme();}catch(e){console.error(e)} }
 
 document.addEventListener('click', e=>{
   if (e.target.id==='fClear'){ ['lk','fS','fC','fU','fI','fT','fE'].forEach(id=>$(id).value=''); $('fGrupo').value=''; state._bip=false; setPer('mes'); onFiltro(); return; }
@@ -1208,9 +1222,9 @@ $('lk').addEventListener('input', ()=>{ const b=esBipQ();
   state._bip=b; onFiltro(); });
 ['fS','fC','fU','fI','fT','fE'].forEach(id=>$(id).addEventListener('input', onFiltro));
 $('fGrupo').addEventListener('input', renderRegister);
-$('fP').addEventListener('input', e=>{ if(e.target.value!=='rango') setPer(e.target.value); else state.per='rango'; renderMov(); });
-$('rDesde').addEventListener('change', e=>{ state.desde=e.target.value; state.per='rango'; renderMov(); });
-$('rHasta').addEventListener('change', e=>{ state.hasta=e.target.value; state.per='rango'; renderMov(); });
+$('fP').addEventListener('input', e=>{ if(e.target.value!=='rango') setPer(e.target.value); else state.per='rango'; renderMov(); renderInforme(); });
+$('rDesde').addEventListener('change', e=>{ state.desde=e.target.value; state.per='rango'; renderMov(); renderInforme(); });
+$('rHasta').addEventListener('change', e=>{ state.hasta=e.target.value; state.per='rango'; renderMov(); renderInforme(); });
 
 
 if (state._sub0){ $('fS').value=state._sub0; } syncScope(); syncTipos();

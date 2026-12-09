@@ -1249,7 +1249,7 @@ renderAll();
   const parts={};
   const rebuild=()=>{ state.projects=Object.keys(parts).sort().flatMap(k=>parts[k]); state._pb=null; fillFilters(); renderAll(); };
   /* carga publicada junto al panel: si es más nueva que la base, se muestra y quien puede editar la guarda en la base */
-  let paquete=null, sincronizando=false;
+  let paquete=null, sincronizando=false; /* una sola copia por sesión: si falla no se reintenta (antes reintentaba en bucle) */
   try{ const r=await fetch('data/sistema.json',{cache:'no-store'}); if(r.ok) paquete=await r.json(); }catch(_){}
   const aplicar=(id,v)=>{
     if (id.startsWith('proyectos_')) parts[id]=v.items||[];
@@ -1263,9 +1263,11 @@ renderAll();
   };
   const sincronizar=async()=>{
     if (sincronizando || !canWrite) return; sincronizando=true;
-    try{ for (const id of Object.keys(paquete.docs).filter(k=>k!=='meta')) await db.doc('sistema/'+id).set(paquete.docs[id]);
+    /* sgd y cualquier documento grande quedan solo en el paquete (la base rechaza documentos muy grandes) */
+    const ids=Object.keys(paquete.docs).filter(k=>k!=='meta' && k!=='sgd' && JSON.stringify(paquete.docs[k]).length<240000);
+    try{ for (const id of ids) await db.doc('sistema/'+id).set(paquete.docs[id]);
          await db.doc('sistema/meta').set(paquete.docs.meta); }
-    catch(_){ sincronizando=false; }
+    catch(e){ console.error('No se pudo copiar la carga a la base', e); }
   };
   db.collection('sistema').onSnapshot(snap=>{
     const cargadoBase=(snap.docs.find(d=>d.id==='meta')?.data()||{}).cargado||'';
@@ -1286,6 +1288,7 @@ renderAll();
       else if (d.id==='temas'){ state.temas=v.items||{}; state.temasMeta={archivo:v.archivo,fecha:v.fecha}; }
     });
     snap.docChanges().forEach(ch=>{ if(ch.type==='removed' && ch.doc.id.startsWith('proyectos_')) delete parts[ch.doc.id]; });
+    if (paquete?.docs?.sgd && paquete.cargado>=cargadoBase) aplicar('sgd', paquete.docs.sgd);
     rebuild();
   }, ()=>{ $('load').textContent='Se perdió la conexión con la base de datos. Recarga la página.'; });
   db.collection('gestion').onSnapshot(snap=>{

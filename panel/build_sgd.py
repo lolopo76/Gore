@@ -1,9 +1,47 @@
 """Documentos SGD por BIP de la cartera.
-Uso: python3 -I build_sgd.py <sgd1.xls[+sgd2.xls+...]> (en orden de fecha) <dir_con_proyectos_json> <salida sgd.json>
+Uso: python3 -I build_sgd.py <sgd1.xls[+sgd2.xls+enviados.xlsx+...]> (en orden de fecha) <dir_con_proyectos_json> <salida sgd.json>
+Acepta el export completo (sgd_todos_fechas), los de bandeja Archivados/Recibidos (.xls) y el de Enviados (.xlsx, columnas Id Doc / Usuario Destino).
 Cada documento (Id) que menciona un BIP de la cartera en su nombre, materia o palabras clave queda con su ruta."""
 import sys, re, json, glob, os, xlrd
 
+ALIAS = {'Id Doc': 'Id', 'Usuario Destino': 'Destino'}
+
+
+class Hoja:
+    """Lee .xls (xlrd) o .xlsx (openpyxl) con la misma interfaz mínima."""
+    def __init__(self, src):
+        if src.lower().endswith('.xlsx'):
+            import openpyxl
+            ws = openpyxl.load_workbook(src, read_only=True, data_only=True).worksheets[0]
+            self.rows = [['' if c is None else c for c in r] for r in ws.iter_rows(values_only=True)]
+            self.datemode = 0
+        else:
+            wb = xlrd.open_workbook(src)
+            s = wb.sheet_by_index(0)
+            self.rows = [s.row_values(i) for i in range(s.nrows)]
+            self.datemode = wb.datemode
+        self.nrows = len(self.rows)
+        # la columna A puede venir vacía (export "enviados"): se quita si toda la fila de encabezado parte vacía
+        hi = next((i for i in range(min(self.nrows, 20)) if 'Id' in [ALIAS.get(str(c).strip(), str(c).strip()) for c in self.rows[i]]), None)
+        if hi is not None:
+            j = [ALIAS.get(str(c).strip(), str(c).strip()) for c in self.rows[hi]].index('Id')
+            self.rows = [r[j:] for r in self.rows]
+            self.rows[hi] = [ALIAS.get(str(c).strip(), str(c).strip()) for c in self.rows[hi]]
+            if 'Origen' not in self.rows[hi] and 'Propietario' in self.rows[hi]:
+                k = self.rows[hi].index('Propietario')
+                self.rows = [r + [r[k] if i > hi and k < len(r) else ('Origen' if i == hi else '')] for i, r in enumerate(self.rows)]
+
+    def cell_value(self, i, j):
+        r = self.rows[i]
+        return r[j] if j < len(r) else ''
+
+    def row_values(self, i):
+        return self.rows[i]
+
+
 def fecha(v, dm):
+    if hasattr(v, 'strftime'):
+        return v.strftime('%Y-%m-%d %H:%M')
     if isinstance(v, float) and v > 0:
         return xlrd.xldate_as_datetime(v, dm).strftime('%Y-%m-%d %H:%M')
     return str(v or '').strip()
@@ -24,8 +62,7 @@ def main():
     filas = 0
     cortados = []
     for fi, src in enumerate(srcs):
-        wb = xlrd.open_workbook(src)
-        s = wb.sheet_by_index(0)
+        s = wb = Hoja(src)
         hi = next(i for i in range(min(s.nrows, 20)) if s.cell_value(i, 0) == 'Id')
         h = s.row_values(hi)
         filas += s.nrows - hi - 1
@@ -51,14 +88,14 @@ def main():
             if not d:
                 num = x.get('Número DOC')
                 num = str(int(num)) if isinstance(num, float) else str(num or '').strip()
-                fd = fecha(x.get('Fecha Documento'), wb.datemode)
+                fd = fecha(x.get('Fecha Documento'), wb.datemode) or fecha(x.get('Fecha Enviado'), wb.datemode)
                 last = max(last, fd)
                 d = docs[idv] = {
                     'id': idv, 'bips': found, 'doc': str(x.get('Documento') or '').strip(),
                     'materia': str(x.get('Materia') or '').strip(), 'numero': num,
                     'fecha': fd[:10], 'enviado': fecha(x.get('Fecha Enviado'), wb.datemode)[:10],
                     'estado': str(x.get('Estado') or '').strip(),
-                    'ubicacion': str(x.get('Ubicación') or '').strip(),
+                    'ubicacion': str(x.get('Ubicación') or x.get('Destino') or '').strip(),
                     'propietario': str(x.get('Propietario') or '').strip(), 'claves': str(x.get('P. Claves') or '').strip(),
                     'ruta': []}
                 m = re.match(r'(MEMO|OFICIO|RESOLUCION(?:_EXENTA)?)_N_(\d+)_F_(\d{8})', d['doc'])

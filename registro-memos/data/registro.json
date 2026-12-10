@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-07",
+ "actualizado": "2026-12-10",
  "gestiones": [
   {
    "id": 1,
@@ -1791,6 +1791,22 @@
    "asociado": "",
    "sagir": "Sí",
    "obs": "Remesa Especial Autorizado por Gabriel solicitud del 41% de la remesa solicitada.",
+   "revisar": false
+  },
+  {
+   "id": 111,
+   "memo": 325551,
+   "fecha": "",
+   "deriv": "DEIN",
+   "memo_ut": 2352,
+   "fecha_ut": "2026-12-10",
+   "ut": "MUNICIPALIDAD DE PAINE",
+   "bip": 40064174,
+   "materia": "Rendicion",
+   "monto": 80993764,
+   "asociado": "",
+   "sagir": "No",
+   "obs": "",
    "revisar": false
   }
  ],

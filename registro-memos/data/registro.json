@@ -1540,7 +1540,7 @@
   {
    "id": 94,
    "memo": 321347,
-   "fecha": "",
+   "fecha": "2026-12-10",
    "deriv": "DAF",
    "memo_ut": 1455,
    "fecha_ut": "2026-11-23",
@@ -1549,7 +1549,7 @@
    "materia": "GARANTIA",
    "monto": 39301700,
    "asociado": "",
-   "sagir": "No",
+   "sagir": "Sí",
    "obs": "FINFAST GARANTIA",
    "revisar": false
   },

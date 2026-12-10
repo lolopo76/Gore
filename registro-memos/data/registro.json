@@ -1824,6 +1824,22 @@
    "sagir": "Sí",
    "obs": "Remesa Pendiente, Saldo Cero Proyecto",
    "revisar": false
+  },
+  {
+   "id": 113,
+   "memo": 325694,
+   "fecha": "",
+   "deriv": "DAF",
+   "memo_ut": 1521,
+   "fecha_ut": "2026-12-10",
+   "ut": "MUNICIPALIDAD DE CALERA DE TANGO",
+   "bip": 40069327,
+   "materia": "Garantia",
+   "monto": 13500000,
+   "asociado": "",
+   "sagir": "No",
+   "obs": "",
+   "revisar": false
   }
  ],
  "catalogo": {

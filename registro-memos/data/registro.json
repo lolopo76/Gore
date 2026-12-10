@@ -1684,7 +1684,7 @@
   {
    "id": 104,
    "memo": 323417,
-   "fecha": "",
+   "fecha": "2026-12-10",
    "deriv": "DAF",
    "memo_ut": 1483,
    "fecha_ut": "2026-12-01",
@@ -1693,7 +1693,7 @@
    "materia": "Garantía",
    "monto": 15000000,
    "asociado": "",
-   "sagir": "No",
+   "sagir": "Sí",
    "obs": "Prorroga Garantia",
    "revisar": false
   },

@@ -1812,7 +1812,7 @@
   {
    "id": 112,
    "memo": 325553,
-   "fecha": "",
+   "fecha": "2026-12-10",
    "deriv": "DEIN",
    "memo_ut": 2353,
    "fecha_ut": "2026-12-10",
@@ -1821,7 +1821,7 @@
    "materia": "Remesa",
    "monto": 2000000,
    "asociado": "",
-   "sagir": "No",
+   "sagir": "Sí",
    "obs": "Remesa Pendiente, Saldo Cero Proyecto",
    "revisar": false
   }

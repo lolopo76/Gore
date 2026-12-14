@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-11",
+ "actualizado": "2026-12-14",
  "gestiones": [
   {
    "id": 1,
@@ -1796,7 +1796,7 @@
   {
    "id": 111,
    "memo": 325551,
-   "fecha": "",
+   "fecha": "2026-12-14",
    "deriv": "DEIN",
    "memo_ut": 2352,
    "fecha_ut": "2026-12-10",
@@ -1805,7 +1805,7 @@
    "materia": "Rendicion",
    "monto": 80993764,
    "asociado": "",
-   "sagir": "No",
+   "sagir": "Sí",
    "obs": "",
    "revisar": false
   },

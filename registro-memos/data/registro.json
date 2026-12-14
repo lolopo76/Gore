@@ -1636,7 +1636,7 @@
   {
    "id": 101,
    "memo": 322575,
-   "fecha": "",
+   "fecha": "2026-12-14",
    "deriv": "DEIN",
    "memo_ut": 2273,
    "fecha_ut": "2026-11-26",
@@ -1645,7 +1645,7 @@
    "materia": "EEPP 09",
    "monto": 600340039,
    "asociado": "2272",
-   "sagir": "No",
+   "sagir": "Sí",
    "obs": "Rectifica Memo N°2272",
    "revisar": false
   },

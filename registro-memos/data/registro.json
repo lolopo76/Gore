@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-14",
+ "actualizado": "2026-12-15",
  "gestiones": [
   {
    "id": 1,
@@ -1823,6 +1823,22 @@
    "asociado": "",
    "sagir": "Sí",
    "obs": "Remesa Pendiente, Saldo Cero Proyecto",
+   "revisar": false
+  },
+  {
+   "id": 113,
+   "memo": 326591,
+   "fecha": "",
+   "deriv": "DEIN",
+   "memo_ut": 2390,
+   "fecha_ut": "2026-12-15",
+   "ut": "MUNICIPALIDAD DE CALERA DE TANGO",
+   "bip": 40069327,
+   "materia": "1era. remesa",
+   "monto": 166054000,
+   "asociado": "",
+   "sagir": "No",
+   "obs": "Pro Empleo",
    "revisar": false
   }
  ],

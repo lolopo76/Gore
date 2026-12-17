@@ -1856,6 +1856,22 @@
    "sagir": "No",
    "obs": "",
    "revisar": false
+  },
+  {
+   "id": 115,
+   "memo": 327003,
+   "fecha": "",
+   "deriv": "DEIN",
+   "memo_ut": 2405,
+   "fecha_ut": "2026-12-17",
+   "ut": "MUNICIPALIDAD DE BUIN",
+   "bip": 40065224,
+   "materia": "1era. Rendicion",
+   "monto": 53715633,
+   "asociado": "",
+   "sagir": "No",
+   "obs": "",
+   "revisar": false
   }
  ],
  "catalogo": {

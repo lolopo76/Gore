@@ -1876,7 +1876,7 @@
   {
    "id": 116,
    "memo": 327435,
-   "fecha": "",
+   "fecha": "2026-12-17",
    "deriv": "DEIN",
    "memo_ut": 2407,
    "fecha_ut": "2026-12-17",
@@ -1885,7 +1885,7 @@
    "materia": "Rendicion",
    "monto": 43237659,
    "asociado": "",
-   "sagir": "No",
+   "sagir": "Sí",
    "obs": "",
    "revisar": false
   },

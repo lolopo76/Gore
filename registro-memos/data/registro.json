@@ -1860,7 +1860,7 @@
   {
    "id": 115,
    "memo": 327003,
-   "fecha": "",
+   "fecha": "2026-12-17",
    "deriv": "DEIN",
    "memo_ut": 2405,
    "fecha_ut": "2026-12-16",
@@ -1869,7 +1869,7 @@
    "materia": "1era. Rendicion",
    "monto": 53715633,
    "asociado": "",
-   "sagir": "No",
+   "sagir": "Sí",
    "obs": "",
    "revisar": false
   }

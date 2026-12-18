@@ -1844,7 +1844,7 @@
   {
    "id": 114,
    "memo": 325374,
-   "fecha": "",
+   "fecha": "2026-12-18",
    "deriv": "DEIN",
    "memo_ut": 2349,
    "fecha_ut": "2026-12-17",
@@ -1853,7 +1853,7 @@
    "materia": "EEPP 23",
    "monto": 19179564,
    "asociado": "",
-   "sagir": "No",
+   "sagir": "Sí",
    "obs": "",
    "revisar": false
   },

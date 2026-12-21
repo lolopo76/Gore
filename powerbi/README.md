@@ -71,9 +71,12 @@ El repositorio es **público**: los montos, RUT, proveedores y BIP nunca se sube
    **Fecha y hora automáticas** (se usa la tabla Calendario).
 2. *Inicio > Transformar datos > Administrar parámetros > Nuevo*: nombre `RutaDatos`, tipo Texto, valor
    `C:\CarteraMaipo\gore\data\processed\` (con `\` final).
-3. *Nuevo origen > Consulta en blanco > Editor avanzado* y pegar cada archivo de `powerquery/`, poniendo a la
-   consulta el nombre indicado: `fnLeerCsv`, `Proyectos`, `Cartera`, `Solicitudes`, `Subtitulo`, `Comuna`, `Estado`,
-   `UnidadTecnica`, `Categoria`, `Corte`, `Meta`, `Conciliacion`. *Cerrar y aplicar*.
+3. Por cada archivo de `powerquery/` desde `01_` en adelante (uno a la vez, en orden): *Nuevo origen > Consulta en
+   blanco > Editor avanzado*, **borrar todo** el texto que trae (`let Origen = "" in Origen`), pegar el archivo
+   completo, *Listo* y renombrar la consulta con el nombre del archivo sin número: `fnLeerCsv`, `Proyectos`,
+   `Cartera`, `Solicitudes`, `Subtitulo`, `Comuna`, `Estado`, `UnidadTecnica`, `Categoria`, `Corte`, `Meta`,
+   `Conciliacion`. Cada archivo es una sola consulta; si aparece *Se esperaba el token Eof*, quedó texto de más en
+   el editor (otra consulta o el texto inicial). Al final, *Cerrar y aplicar*.
 4. *Modelado > Nueva tabla*: pegar `Calendario` y `Unidad` de `dax/tablas.dax`. Marcar Calendario como tabla de
    fechas (columna `Fecha`).
 5. *Vista de modelo*: crear las relaciones de la sección 4 (y borrar las que Power BI haya detectado solo).

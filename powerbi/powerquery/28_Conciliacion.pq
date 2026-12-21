@@ -1,0 +1,2 @@
+// Consulta: Conciliacion (pegar en Consulta en blanco > Editor avanzado, reemplazando todo)
+fnLeerCsv("control_conciliacion", {{"subtitulo", type text}, {"iniciativas", Int64.Type}, {"aprobado", Int64.Type}, {"contratado", Int64.Type}, {"transferido", Int64.Type}, {"rendido", Int64.Type}, {"pagado_planilla", Int64.Type}, {"solicitudes_libro", Int64.Type}, {"en_tramite_libro", Int64.Type}, {"ejecutado_libro", Int64.Type}})

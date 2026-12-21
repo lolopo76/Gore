@@ -1,4 +1,4 @@
-// Consulta: Proyectos (dimensión conformada, 1 fila por BIP)
+// Consulta: dim_proyecto (dimensión conformada, 1 fila por BIP)
 let
     T = fnLeerCsv("dim_proyecto", {
         {"bip", type text}, {"nombre", type text}, {"comuna", type text}, {"subtitulo", Int64.Type},

@@ -1,4 +1,4 @@
-// Consulta: Solicitudes (hecho, 1 fila por trámite del libro de movimientos del panel)
+// Consulta: fact_solicitud (hecho, 1 fila por trámite del libro de movimientos del panel)
 fnLeerCsv("fact_solicitud", {
     {"id_solicitud", type text}, {"bip", type text}, {"tipo_solicitud", type text}, {"clase", type text},
     {"subtitulo_solicitud", Int64.Type}, {"monto", Int64.Type}, {"memo", type text}, {"categoria", type text},

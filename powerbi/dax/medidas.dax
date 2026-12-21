@@ -1,15 +1,18 @@
 // Medidas del dashboard. Se cargan todas de una vez desde la Vista de consultas DAX:
-//   1. Crear la tabla "Medidas" (Inicio > Escribir datos > nombre Medidas > Cargar).
+//   1. Crear la tabla Medidas: Modelado > Nueva tabla > Medidas = ROW ( "x", 1 )
 //   2. Vista de consultas DAX > pegar este archivo completo > Ejecutar.
 //   3. Hacer clic en "Actualizar modelo con cambios" (sobre DEFINE) para guardarlas en el modelo.
-//   4. Ocultar la columna "Columna1" de Medidas.
+//   4. Ocultar la columna "x" de Medidas.
+// Nombres de tabla = nombres de las hojas de cartera_powerbi.xlsx (y de los CSV): dim_proyecto, fact_cartera,
+// fact_solicitud, dim_subtitulo, dim_comuna, dim_estado, dim_unidad_tecnica, dim_categoria, dim_corte,
+// más Calendario y Unidad (dax/tablas.dax).
 // Montos base en CLP. Las medidas "(vista)" dividen por la unidad elegida en el segmentador Unidad.
 // Criterios iguales al panel: ejecutado = con egreso o acción de tesorería; reemplazados no suman.
 
 DEFINE
 
     // ============ 0. Corte y unidad ============
-    MEASURE Medidas[Corte Vigente] = MAX ( Corte[fecha_corte] )
+    MEASURE Medidas[Corte Vigente] = MAX ( dim_corte[fecha_corte] )
     MEASURE Medidas[Divisor] = SELECTEDVALUE ( Unidad[Divisor], 1000000 )
     MEASURE Medidas[Texto Corte] =
         "Corte " & FORMAT ( [Corte Vigente], "dd-mm-yyyy" ) & " · montos en "
@@ -18,22 +21,22 @@ DEFINE
     // ============ 1. Cartera según planilla (foto del corte seleccionado) ============
     MEASURE Medidas[Iniciativas] =
         VAR _c = [Corte Vigente]
-        RETURN CALCULATE ( DISTINCTCOUNT ( Cartera[bip] ), Corte[fecha_corte] = _c )
+        RETURN CALCULATE ( DISTINCTCOUNT ( fact_cartera[bip] ), dim_corte[fecha_corte] = _c )
     MEASURE Medidas[Monto Aprobado] =
         VAR _c = [Corte Vigente]
-        RETURN CALCULATE ( SUM ( Cartera[monto_aprobado] ), Corte[fecha_corte] = _c )
+        RETURN CALCULATE ( SUM ( fact_cartera[monto_aprobado] ), dim_corte[fecha_corte] = _c )
     MEASURE Medidas[Monto Contratado] =
         VAR _c = [Corte Vigente]
-        RETURN CALCULATE ( SUM ( Cartera[monto_contratado] ), Corte[fecha_corte] = _c )
+        RETURN CALCULATE ( SUM ( fact_cartera[monto_contratado] ), dim_corte[fecha_corte] = _c )
     MEASURE Medidas[Monto Transferido] =
         VAR _c = [Corte Vigente]
-        RETURN CALCULATE ( SUM ( Cartera[monto_transferido] ), Corte[fecha_corte] = _c )
+        RETURN CALCULATE ( SUM ( fact_cartera[monto_transferido] ), dim_corte[fecha_corte] = _c )
     MEASURE Medidas[Monto Rendido] =
         VAR _c = [Corte Vigente]
-        RETURN CALCULATE ( SUM ( Cartera[monto_rendido] ), Corte[fecha_corte] = _c )
+        RETURN CALCULATE ( SUM ( fact_cartera[monto_rendido] ), dim_corte[fecha_corte] = _c )
     MEASURE Medidas[Monto Pagado Planilla] =
         VAR _c = [Corte Vigente]
-        RETURN CALCULATE ( SUM ( Cartera[monto_pagado_planilla] ), Corte[fecha_corte] = _c )
+        RETURN CALCULATE ( SUM ( fact_cartera[monto_pagado_planilla] ), dim_corte[fecha_corte] = _c )
     MEASURE Medidas[Monto Ejecutado Planilla] = [Monto Transferido] + [Monto Pagado Planilla]
 
     MEASURE Medidas[% Ejecución Presupuestaria] = DIVIDE ( [Monto Ejecutado Planilla], [Monto Aprobado] )
@@ -41,24 +44,24 @@ DEFINE
     MEASURE Medidas[% Contratación] = DIVIDE ( [Monto Contratado], [Monto Aprobado] )
     MEASURE Medidas[Brecha Aprobado vs Contratado] = [Monto Aprobado] - [Monto Contratado]
     MEASURE Medidas[Brecha Contratado vs Transferido] =
-        CALCULATE ( [Monto Contratado], KEEPFILTERS ( Proyectos[subtitulo] = 33 ) ) - [Monto Transferido]
+        CALCULATE ( [Monto Contratado], KEEPFILTERS ( dim_proyecto[subtitulo] = 33 ) ) - [Monto Transferido]
 
     // Igual que el panel: base = contratado (o aprobado si no hay contrato) menos lo transferido/pagado
     MEASURE Medidas[Por Transferir] =
         VAR _c = [Corte Vigente]
         RETURN
             SUMX (
-                CALCULATETABLE ( Cartera, Corte[fecha_corte] = _c, KEEPFILTERS ( Proyectos[subtitulo] = 33 ) ),
-                VAR _base = IF ( Cartera[monto_contratado] > 0, Cartera[monto_contratado], Cartera[monto_aprobado] )
-                RETURN MAX ( 0, _base - Cartera[monto_transferido] )
+                CALCULATETABLE ( fact_cartera, dim_corte[fecha_corte] = _c, KEEPFILTERS ( dim_proyecto[subtitulo] = 33 ) ),
+                VAR _base = IF ( fact_cartera[monto_contratado] > 0, fact_cartera[monto_contratado], fact_cartera[monto_aprobado] )
+                RETURN MAX ( 0, _base - fact_cartera[monto_transferido] )
             )
     MEASURE Medidas[Por Pagar] =
         VAR _c = [Corte Vigente]
         RETURN
             SUMX (
-                CALCULATETABLE ( Cartera, Corte[fecha_corte] = _c, KEEPFILTERS ( Proyectos[subtitulo] IN { 22, 29, 31 } ) ),
-                VAR _base = IF ( Cartera[monto_contratado] > 0, Cartera[monto_contratado], Cartera[monto_aprobado] )
-                RETURN MAX ( 0, _base - Cartera[monto_pagado_planilla] )
+                CALCULATETABLE ( fact_cartera, dim_corte[fecha_corte] = _c, KEEPFILTERS ( dim_proyecto[subtitulo] IN { 22, 29, 31 } ) ),
+                VAR _base = IF ( fact_cartera[monto_contratado] > 0, fact_cartera[monto_contratado], fact_cartera[monto_aprobado] )
+                RETURN MAX ( 0, _base - fact_cartera[monto_pagado_planilla] )
             )
     // disponible = transferido - rendido (supuesto acordado del panel)
     MEASURE Medidas[Disponible por Rendir] = [Monto Transferido] - [Monto Rendido]
@@ -66,88 +69,88 @@ DEFINE
 
     MEASURE Medidas[Avance Físico Promedio] =
         VAR _c = [Corte Vigente]
-        RETURN DIVIDE ( CALCULATE ( AVERAGE ( Cartera[avance_fisico] ), Corte[fecha_corte] = _c ), 100 )
+        RETURN DIVIDE ( CALCULATE ( AVERAGE ( fact_cartera[avance_fisico] ), dim_corte[fecha_corte] = _c ), 100 )
     MEASURE Medidas[Avance Físico Ponderado] =
         VAR _c = [Corte Vigente]
-        VAR _t = CALCULATETABLE ( FILTER ( Cartera, NOT ISBLANK ( Cartera[avance_fisico] ) ), Corte[fecha_corte] = _c )
-        RETURN DIVIDE ( SUMX ( _t, Cartera[avance_fisico] * Cartera[monto_contratado] ), SUMX ( _t, Cartera[monto_contratado] ) * 100 )
+        VAR _t = CALCULATETABLE ( FILTER ( fact_cartera, NOT ISBLANK ( fact_cartera[avance_fisico] ) ), dim_corte[fecha_corte] = _c )
+        RETURN DIVIDE ( SUMX ( _t, fact_cartera[avance_fisico] * fact_cartera[monto_contratado] ), SUMX ( _t, fact_cartera[monto_contratado] ) * 100 )
 
     // Contratos: vencimiento = inicio + duración; se mide contra la fecha del corte (reproducible)
     MEASURE Medidas[Contratos por Vencer 30 días] =
         VAR _c = [Corte Vigente]
         RETURN
             CALCULATE (
-                DISTINCTCOUNT ( Cartera[bip] ),
-                Corte[fecha_corte] = _c,
-                Proyectos[vencimiento] >= _c, Proyectos[vencimiento] < _c + 30,
-                KEEPFILTERS ( Proyectos[estado_grupo] IN { "En ejecución", "Paralizado" } )
+                DISTINCTCOUNT ( fact_cartera[bip] ),
+                dim_corte[fecha_corte] = _c,
+                dim_proyecto[vencimiento] >= _c, dim_proyecto[vencimiento] < _c + 30,
+                KEEPFILTERS ( dim_proyecto[estado_grupo] IN { "En ejecución", "Paralizado" } )
             )
     MEASURE Medidas[Contratos Vencidos en Ejecución] =
         VAR _c = [Corte Vigente]
         RETURN
             CALCULATE (
-                DISTINCTCOUNT ( Cartera[bip] ),
-                Corte[fecha_corte] = _c,
-                Proyectos[vencimiento] < _c,
-                KEEPFILTERS ( Proyectos[estado_grupo] IN { "En ejecución", "Paralizado" } )
+                DISTINCTCOUNT ( fact_cartera[bip] ),
+                dim_corte[fecha_corte] = _c,
+                dim_proyecto[vencimiento] < _c,
+                KEEPFILTERS ( dim_proyecto[estado_grupo] IN { "En ejecución", "Paralizado" } )
             )
     MEASURE Medidas[Iniciativas Paralizadas] =
-        CALCULATE ( [Iniciativas], KEEPFILTERS ( Proyectos[estado_grupo] = "Paralizado" ) )
+        CALCULATE ( [Iniciativas], KEEPFILTERS ( dim_proyecto[estado_grupo] = "Paralizado" ) )
 
     // ============ 2. Trazabilidad: derivación del analista vs ejecución de tesorería ============
     // Derivación = memo enviado por el analista (relación activa Calendario -> fecha_derivacion)
     MEASURE Medidas[Monto Derivado] =
-        CALCULATE ( SUM ( Solicitudes[monto] ), Solicitudes[categoria] <> "rem", NOT ISBLANK ( Solicitudes[fecha_derivacion] ) )
+        CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] <> "rem", NOT ISBLANK ( fact_solicitud[fecha_derivacion] ) )
     MEASURE Medidas[Solicitudes Derivadas] =
-        CALCULATE ( COUNTROWS ( Solicitudes ), Solicitudes[categoria] <> "rem", NOT ISBLANK ( Solicitudes[fecha_derivacion] ) )
+        CALCULATE ( COUNTROWS ( fact_solicitud ), fact_solicitud[categoria] <> "rem", NOT ISBLANK ( fact_solicitud[fecha_derivacion] ) )
     MEASURE Medidas[Iniciativas Derivadas] =
-        CALCULATE ( DISTINCTCOUNT ( Solicitudes[bip] ), Solicitudes[categoria] <> "rem", NOT ISBLANK ( Solicitudes[fecha_derivacion] ) )
-    MEASURE Medidas[Monto Pago Derivado] = CALCULATE ( [Monto Derivado], Solicitudes[clase] = "pago" )
-    MEASURE Medidas[Monto Transferencia Derivada] = CALCULATE ( [Monto Derivado], Solicitudes[clase] = "transferencia" )
+        CALCULATE ( DISTINCTCOUNT ( fact_solicitud[bip] ), fact_solicitud[categoria] <> "rem", NOT ISBLANK ( fact_solicitud[fecha_derivacion] ) )
+    MEASURE Medidas[Monto Pago Derivado] = CALCULATE ( [Monto Derivado], fact_solicitud[clase] = "pago" )
+    MEASURE Medidas[Monto Transferencia Derivada] = CALCULATE ( [Monto Derivado], fact_solicitud[clase] = "transferencia" )
 
     // Ejecución = curse con egreso o acción de tesorería, fechado por fecha_ejecucion (relación inactiva)
     MEASURE Medidas[Monto Ejecutado Tesorería] =
-        CALCULATE ( SUM ( Solicitudes[monto] ), Solicitudes[categoria] IN { "tr", "re", "pa" },
-            USERELATIONSHIP ( Calendario[Fecha], Solicitudes[fecha_ejecucion] ) )
+        CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] IN { "tr", "re", "pa" },
+            USERELATIONSHIP ( Calendario[Fecha], fact_solicitud[fecha_ejecucion] ) )
     MEASURE Medidas[Monto Pagado Tesorería] =
-        CALCULATE ( SUM ( Solicitudes[monto] ), Solicitudes[categoria] = "pa",
-            USERELATIONSHIP ( Calendario[Fecha], Solicitudes[fecha_ejecucion] ) )
+        CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] = "pa",
+            USERELATIONSHIP ( Calendario[Fecha], fact_solicitud[fecha_ejecucion] ) )
     MEASURE Medidas[Monto Transferido Tesorería] =
-        CALCULATE ( SUM ( Solicitudes[monto] ), Solicitudes[categoria] = "tr",
-            USERELATIONSHIP ( Calendario[Fecha], Solicitudes[fecha_ejecucion] ) )
+        CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] = "tr",
+            USERELATIONSHIP ( Calendario[Fecha], fact_solicitud[fecha_ejecucion] ) )
     MEASURE Medidas[Monto Rendición Cursada] =
-        CALCULATE ( SUM ( Solicitudes[monto] ), Solicitudes[categoria] = "re",
-            USERELATIONSHIP ( Calendario[Fecha], Solicitudes[fecha_ejecucion] ) )
+        CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] = "re",
+            USERELATIONSHIP ( Calendario[Fecha], fact_solicitud[fecha_ejecucion] ) )
     MEASURE Medidas[Monto Cursado sin Egreso] =
-        CALCULATE ( SUM ( Solicitudes[monto] ), Solicitudes[categoria] = "sin" )
+        CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] = "sin" )
 
     // Cohorte: de lo derivado en el período, cuánto ya se ejecutó
     MEASURE Medidas[Monto Derivado Ya Ejecutado] =
-        CALCULATE ( SUM ( Solicitudes[monto] ), Solicitudes[categoria] IN { "tr", "re", "pa" } )
+        CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] IN { "tr", "re", "pa" } )
     MEASURE Medidas[% Derivado Ejecutado] = DIVIDE ( [Monto Derivado Ya Ejecutado], [Monto Derivado] )
     MEASURE Medidas[Brecha Derivado vs Ejecutado] = [Monto Derivado] - [Monto Derivado Ya Ejecutado]
 
     // Cartera en trámite (estado al corte vigente)
     MEASURE Medidas[Monto en Trámite] =
-        CALCULATE ( SUM ( Solicitudes[monto] ), Solicitudes[categoria] IN { "tra", "dev" } )
+        CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] IN { "tra", "dev" } )
     MEASURE Medidas[Solicitudes en Trámite] =
-        CALCULATE ( COUNTROWS ( Solicitudes ), Solicitudes[categoria] IN { "tra", "dev" } )
+        CALCULATE ( COUNTROWS ( fact_solicitud ), fact_solicitud[categoria] IN { "tra", "dev" } )
     MEASURE Medidas[Monto Devuelto a Bandeja] =
-        CALCULATE ( SUM ( Solicitudes[monto] ), Solicitudes[categoria] = "dev" )
+        CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] = "dev" )
     MEASURE Medidas[Iniciativas en Proceso de Transferencia] =
-        CALCULATE ( DISTINCTCOUNT ( Solicitudes[bip] ), Solicitudes[categoria] IN { "tra", "dev" }, Solicitudes[clase] = "transferencia" )
+        CALCULATE ( DISTINCTCOUNT ( fact_solicitud[bip] ), fact_solicitud[categoria] IN { "tra", "dev" }, fact_solicitud[clase] = "transferencia" )
     MEASURE Medidas[Iniciativas en Proceso de Pago] =
-        CALCULATE ( DISTINCTCOUNT ( Solicitudes[bip] ), Solicitudes[categoria] IN { "tra", "dev" }, Solicitudes[clase] = "pago" )
+        CALCULATE ( DISTINCTCOUNT ( fact_solicitud[bip] ), fact_solicitud[categoria] IN { "tra", "dev" }, fact_solicitud[clase] = "pago" )
     MEASURE Medidas[Iniciativas en Liberación de Fondos] =
-        CALCULATE ( DISTINCTCOUNT ( Solicitudes[bip] ), Solicitudes[categoria] IN { "tra", "dev" },
-            Solicitudes[clase] IN { "transferencia", "pago" } )
+        CALCULATE ( DISTINCTCOUNT ( fact_solicitud[bip] ), fact_solicitud[categoria] IN { "tra", "dev" },
+            fact_solicitud[clase] IN { "transferencia", "pago" } )
     MEASURE Medidas[Solicitudes en Trámite +30 días] =
-        CALCULATE ( COUNTROWS ( Solicitudes ), Solicitudes[categoria] IN { "tra", "dev" }, Solicitudes[dias_desde_derivacion] > 30 )
+        CALCULATE ( COUNTROWS ( fact_solicitud ), fact_solicitud[categoria] IN { "tra", "dev" }, fact_solicitud[dias_desde_derivacion] > 30 )
     MEASURE Medidas[Días Promedio en Trámite] =
-        CALCULATE ( AVERAGE ( Solicitudes[dias_desde_derivacion] ), Solicitudes[categoria] IN { "tra", "dev" } )
+        CALCULATE ( AVERAGE ( fact_solicitud[dias_desde_derivacion] ), fact_solicitud[categoria] IN { "tra", "dev" } )
     MEASURE Medidas[Días Promedio Derivación a Ejecución] =
-        CALCULATE ( AVERAGE ( Solicitudes[dias_derivacion_ejecucion] ), Solicitudes[categoria] IN { "tr", "re", "pa" },
-            USERELATIONSHIP ( Calendario[Fecha], Solicitudes[fecha_ejecucion] ) )
+        CALCULATE ( AVERAGE ( fact_solicitud[dias_derivacion_ejecucion] ), fact_solicitud[categoria] IN { "tr", "re", "pa" },
+            USERELATIONSHIP ( Calendario[Fecha], fact_solicitud[fecha_ejecucion] ) )
 
     // ============ 3. Medidas de vista (respetan el segmentador Unidad) ============
     MEASURE Medidas[Aprobado (vista)] = DIVIDE ( [Monto Aprobado], [Divisor] )
@@ -164,7 +167,7 @@ DEFINE
 
     // ============ 4. Formato condicional (colores GORE y semáforo) ============
     MEASURE Medidas[Color Estado] =
-        SWITCH ( SELECTEDVALUE ( Estado[semaforo] ),
+        SWITCH ( SELECTEDVALUE ( dim_estado[semaforo] ),
             "verde", "#2E7D32", "ámbar", "#F9A825", "rojo", "#C62828", "#9E9E9E" )
     MEASURE Medidas[Color % Rendición] =
         VAR _p = [% Rendición sobre Transferido]
@@ -176,7 +179,7 @@ DEFINE
 // Prueba rápida: debe calzar con control_conciliacion.csv y con el panel
 EVALUATE
 SUMMARIZECOLUMNS (
-    Subtitulo[etiqueta],
+    dim_subtitulo[etiqueta],
     "Iniciativas", [Iniciativas],
     "Aprobado", [Monto Aprobado],
     "Contratado", [Monto Contratado],

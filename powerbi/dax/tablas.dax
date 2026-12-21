@@ -1,0 +1,27 @@
+// Tablas calculadas. En Power BI: Modelado > Nueva tabla > pegar cada una por separado.
+
+// 1) Calendario (marcar como tabla de fechas: Herramientas de tabla > Marcar como tabla de fechas > Fecha)
+Calendario =
+VAR _ini = DATE ( 2025, 1, 1 )
+VAR _fin = DATE ( YEAR ( TODAY () ) + 1, 12, 31 )
+RETURN
+    ADDCOLUMNS (
+        CALENDAR ( _ini, _fin ),
+        "Fecha", [Date],
+        "Año", YEAR ( [Date] ),
+        "Mes", MONTH ( [Date] ),
+        "AñoMes", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+        "Mes Año", FORMAT ( [Date], "mmm yyyy" ),
+        "Trimestre", "T" & QUARTER ( [Date] ),
+        "Semana", WEEKNUM ( [Date], 2 )
+    )
+// Después de crearla: ocultar la columna [Date] y ordenar "Mes Año" por "AñoMes".
+
+// 2) Unidad (tabla desconectada para elegir CLP, M$ o MM$ con un segmentador)
+Unidad =
+DATATABLE (
+    "Unidad", STRING,
+    "Divisor", INTEGER,
+    "Orden", INTEGER,
+    { { "CLP", 1, 1 }, { "M$", 1000, 2 }, { "MM$", 1000000, 3 } }
+)

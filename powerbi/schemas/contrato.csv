@@ -1,0 +1,61 @@
+tabla;columna;tipo;obligatorio;nulo_permitido;unidad;descripcion
+dim_proyecto;bip;texto;si;no;;Código BIP (8 dígitos, texto, clave única de la iniciativa)
+dim_proyecto;nombre;texto;si;no;;Nombre de la iniciativa
+dim_proyecto;comuna;texto;si;no;;Buin, Calera de Tango, Paine, San Bernardo, Padre Hurtado o Regional (debe existir en dim_comuna)
+dim_proyecto;subtitulo;entero;si;no;;22, 29, 31 o 33 (debe existir en dim_subtitulo)
+dim_proyecto;unidad_tecnica;texto;si;no;;Unidad técnica; vacío se reemplaza por SIN UNIDAD TECNICA
+dim_proyecto;situacion;texto;si;no;;Situación de la planilla en el corte vigente (debe existir en dim_estado)
+dim_proyecto;estado_grupo;texto;si;no;;Agrupación ejecutiva de la situación (de dim_estado)
+dim_proyecto;empresa;texto;no;si;;Contratista o entidad receptora
+dim_proyecto;marco;texto;no;si;;Marco de financiamiento
+dim_proyecto;anio;entero;no;si;;Año de la iniciativa
+dim_proyecto;tipo_solicitud;texto;no;si;;Último tipo de solicitud informado en la planilla
+dim_proyecto;inicio;fecha;no;si;;Inicio del contrato (AAAA-MM-DD)
+dim_proyecto;duracion_dias;entero;no;si;días;Plazo del contrato
+dim_proyecto;termino;fecha;no;si;;Término informado en la planilla
+dim_proyecto;vencimiento;fecha;no;si;;inicio + duracion_dias (regla del panel para contratos por vencer)
+dim_proyecto;convenio;fecha;no;si;;Fecha del convenio
+dim_proyecto;resolucion;texto;no;si;;N° de resolución
+dim_proyecto;fecha_resolucion;fecha;no;si;;Fecha de la resolución
+dim_proyecto;beneficiarios;entero;no;si;personas;Beneficiarios
+dim_proyecto;ultima_actualizacion;fecha;no;si;;Fecha de la última observación de la planilla
+dim_proyecto;ultima_descripcion;texto;no;si;;Última observación de la planilla
+dim_proyecto;en_corte_vigente;booleano;si;no;;1 si la iniciativa viene en la planilla del último corte
+fact_cartera;fecha_corte;fecha;si;no;;Fecha de la carga semanal (una fila por BIP y corte)
+fact_cartera;bip;texto;si;no;;Clave hacia dim_proyecto
+fact_cartera;situacion;texto;si;no;;Situación en ese corte
+fact_cartera;monto_aprobado;entero;si;no;CLP;Monto aprobado; nulo se carga como 0
+fact_cartera;monto_contratado;entero;si;no;CLP;Monto contratado; nulo se carga como 0
+fact_cartera;monto_costo_total;entero;si;no;CLP;Costo total
+fact_cartera;monto_transferido;entero;si;no;CLP;Transferido según planilla (solo Sub 33; 0 en 22/29/31)
+fact_cartera;monto_rendido;entero;si;no;CLP;Rendido según planilla (solo Sub 33)
+fact_cartera;monto_pagado_planilla;entero;si;no;CLP;Pagado según planilla (solo Sub 22/29/31; la planilla lo informa en la columna transferido)
+fact_cartera;avance_fisico;decimal;no;si;%;Avance físico 0-100 (punto decimal)
+fact_solicitud;id_solicitud;texto;si;no;;Id del libro de movimientos del panel (único)
+fact_solicitud;bip;texto;si;no;;Clave hacia dim_proyecto
+fact_solicitud;tipo_solicitud;texto;si;no;;Transferencia 33, Rendicion 33, Pago 22, Pago 29, Pago 31
+fact_solicitud;clase;texto;si;no;;transferencia, rendicion o pago
+fact_solicitud;subtitulo_solicitud;entero;si;no;;Subtítulo que indica el tipo de solicitud
+fact_solicitud;monto;entero;si;no;CLP;Monto de la solicitud
+fact_solicitud;memo;texto;no;si;;N° de memo
+fact_solicitud;categoria;texto;si;no;;Código de dim_categoria (mismo criterio que el panel)
+fact_solicitud;etapa;texto;si;no;;tramite, cursado, rechazado, reemplazado
+fact_solicitud;estado_sagir;texto;no;si;;Estado en SAGIR
+fact_solicitud;ubicacion;texto;no;si;;Bandeja donde está el memo
+fact_solicitud;fecha_creado;fecha;no;si;;Creación en SAGIR
+fact_solicitud;fecha_derivacion;fecha;no;si;;Memo enviado por el analista (derivación)
+fact_solicitud;fecha_memo;fecha;no;si;;Fecha del memo en SGD
+fact_solicitud;fecha_ejecucion;fecha;no;si;;Pago, transferencia o curse con evidencia de tesorería; vacío si no está ejecutada
+fact_solicitud;dias_derivacion_ejecucion;entero;no;si;días;fecha_ejecucion - fecha_derivacion
+fact_solicitud;dias_desde_derivacion;entero;no;si;días;Días desde la derivación al corte, solo si sigue en trámite
+fact_solicitud;egreso;texto;no;si;;N° de comprobante de egreso
+fact_solicitud;transaccion;texto;no;si;;Acción de tesorería (Pago, Anticipo, Transferencia)
+fact_solicitud;proveedor;texto;no;si;;Proveedor o entidad
+fact_solicitud;fuente;texto;si;no;;Archivo que la informa (transferencias, pagos31, daf, daf33)
+fact_solicitud;en_archivo;booleano;si;no;;1 si viene en los archivos del último corte
+fact_solicitud;primera_carga;fecha;no;si;;Primera carga en que apareció
+dim_subtitulo;subtitulo;entero;si;no;;22, 29, 31, 33
+dim_comuna;comuna;texto;si;no;;Nombre de comuna
+dim_estado;situacion;texto;si;no;;Situación de la planilla
+dim_categoria;categoria;texto;si;no;;tr, re, pa, tra, dev, sin, rec, rem
+dim_corte;fecha_corte;fecha;si;no;;Fecha de cada carga semanal

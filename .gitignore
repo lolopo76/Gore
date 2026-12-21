@@ -24,3 +24,12 @@ escritorio/src-tauri/gen/
 !escritorio/src-tauri/tauri.conf.json
 !escritorio/src-tauri/capabilities/*.json
 !escritorio/src-tauri/tauri.ci.conf.json
+# Power BI: los datos nunca se suben (repositorio público). Solo código, consultas M, DAX y contrato.
+data/raw/*
+data/panel/*
+data/processed/*
+!data/*/.gitkeep
+*.csv
+!powerbi/schemas/*.csv
+*.pbix
+.pbi/

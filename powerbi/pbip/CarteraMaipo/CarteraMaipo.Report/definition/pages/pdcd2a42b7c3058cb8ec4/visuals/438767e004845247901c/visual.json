@@ -1,0 +1,162 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "name": "438767e004845247901c",
+  "position": {
+    "x": 16,
+    "y": 216,
+    "z": 13000,
+    "height": 240,
+    "width": 620,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_proyecto"
+                    }
+                  },
+                  "Property": "bip"
+                }
+              },
+              "queryRef": "dim_proyecto.bip",
+              "nativeQueryRef": "bip"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_proyecto"
+                    }
+                  },
+                  "Property": "nombre"
+                }
+              },
+              "queryRef": "dim_proyecto.nombre",
+              "nativeQueryRef": "nombre"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_proyecto"
+                    }
+                  },
+                  "Property": "unidad_tecnica"
+                }
+              },
+              "queryRef": "dim_proyecto.unidad_tecnica",
+              "nativeQueryRef": "unidad_tecnica"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_proyecto"
+                    }
+                  },
+                  "Property": "situacion"
+                }
+              },
+              "queryRef": "dim_proyecto.situacion",
+              "nativeQueryRef": "situacion"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_proyecto"
+                    }
+                  },
+                  "Property": "empresa"
+                }
+              },
+              "queryRef": "dim_proyecto.empresa",
+              "nativeQueryRef": "empresa"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_proyecto"
+                    }
+                  },
+                  "Property": "inicio"
+                }
+              },
+              "queryRef": "dim_proyecto.inicio",
+              "nativeQueryRef": "inicio"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_proyecto"
+                    }
+                  },
+                  "Property": "vencimiento"
+                }
+              },
+              "queryRef": "dim_proyecto.vencimiento",
+              "nativeQueryRef": "vencimiento"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ficha'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0f3a5d'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

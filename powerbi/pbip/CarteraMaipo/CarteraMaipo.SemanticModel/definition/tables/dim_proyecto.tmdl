@@ -1,0 +1,245 @@
+table dim_proyecto
+	lineageTag: cb67fc5e-6d04-5968-9d60-1047e63125cb
+
+	column bip
+		dataType: string
+		lineageTag: 6348d699-f166-5806-8b4e-11d1183c3bb2
+		summarizeBy: none
+		sourceColumn: bip
+
+		annotation SummarizationSetBy = Automatic
+
+	column nombre
+		dataType: string
+		lineageTag: 974d48f5-7611-548e-b5f8-8ce31d2ef61a
+		summarizeBy: none
+		sourceColumn: nombre
+
+		annotation SummarizationSetBy = Automatic
+
+	column comuna
+		dataType: string
+		lineageTag: 179544ac-d6c5-5924-bab3-e6d98df04894
+		summarizeBy: none
+		sourceColumn: comuna
+
+		annotation SummarizationSetBy = Automatic
+
+	column subtitulo
+		dataType: int64
+		formatString: 0
+		lineageTag: efdfef70-9be2-5c8b-bdf8-c68d5a7ff262
+		summarizeBy: none
+		sourceColumn: subtitulo
+
+		annotation SummarizationSetBy = Automatic
+
+	column unidad_tecnica
+		dataType: string
+		lineageTag: 2f5d6273-5ed8-5489-a9ff-edd96c055853
+		summarizeBy: none
+		sourceColumn: unidad_tecnica
+
+		annotation SummarizationSetBy = Automatic
+
+	column situacion
+		dataType: string
+		lineageTag: 52acb197-8f5e-5c01-915e-6f8e16cfc0ed
+		summarizeBy: none
+		sourceColumn: situacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_grupo
+		dataType: string
+		lineageTag: 25313388-ed94-5939-a9a1-46e56c3fc7b1
+		summarizeBy: none
+		sourceColumn: estado_grupo
+
+		annotation SummarizationSetBy = Automatic
+
+	column empresa
+		dataType: string
+		lineageTag: 122a823a-9227-55d8-8510-d86f40349c0e
+		summarizeBy: none
+		sourceColumn: empresa
+
+		annotation SummarizationSetBy = Automatic
+
+	column marco
+		dataType: string
+		lineageTag: f14375c1-cac4-5fc3-8cc4-568ac14c6026
+		summarizeBy: none
+		sourceColumn: marco
+
+		annotation SummarizationSetBy = Automatic
+
+	column anio
+		dataType: int64
+		formatString: 0
+		lineageTag: 533d116e-e5f9-537a-b913-3deddc4a39b8
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_solicitud
+		dataType: string
+		lineageTag: 2e624b2d-1f9a-5eda-9323-e21321636286
+		summarizeBy: none
+		sourceColumn: tipo_solicitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column inicio
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: 90776a6c-3a0b-5ad0-92f4-03e8caffda68
+		summarizeBy: none
+		sourceColumn: inicio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column duracion_dias
+		dataType: int64
+		formatString: 0
+		lineageTag: e01ff83e-a8c6-58ae-b273-8febbe68add7
+		summarizeBy: none
+		sourceColumn: duracion_dias
+
+		annotation SummarizationSetBy = Automatic
+
+	column termino
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: 2f6c8750-d77e-5de0-85e3-39b5e86e501c
+		summarizeBy: none
+		sourceColumn: termino
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column vencimiento
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: 0bc7cc0b-8752-55d0-9293-fbd50bbf8376
+		summarizeBy: none
+		sourceColumn: vencimiento
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column convenio
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: 280ab164-30da-53be-8271-945f8fab5ca7
+		summarizeBy: none
+		sourceColumn: convenio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column resolucion
+		dataType: string
+		lineageTag: 5a762bfa-9b02-54d4-9102-a01c9076953d
+		summarizeBy: none
+		sourceColumn: resolucion
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_resolucion
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: 4532f2bf-94df-53ea-859b-1bfe4b65f391
+		summarizeBy: none
+		sourceColumn: fecha_resolucion
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column beneficiarios
+		dataType: int64
+		formatString: 0
+		lineageTag: 0ac098c5-9699-5831-becd-2ca2c3ccb06a
+		summarizeBy: none
+		sourceColumn: beneficiarios
+
+		annotation SummarizationSetBy = Automatic
+
+	column ultima_actualizacion
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: f9caf614-4ee9-55fd-986a-b18a5fc69e76
+		summarizeBy: none
+		sourceColumn: ultima_actualizacion
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ultima_descripcion
+		dataType: string
+		lineageTag: 4f869567-7a91-5b13-beb2-de3dd6816319
+		summarizeBy: none
+		sourceColumn: ultima_descripcion
+
+		annotation SummarizationSetBy = Automatic
+
+	column en_corte_vigente
+		dataType: int64
+		formatString: 0
+		lineageTag: 65ea1c4f-768d-5835-a7b3-02d6807f6ed6
+		summarizeBy: none
+		sourceColumn: en_corte_vigente
+
+		annotation SummarizationSetBy = Automatic
+
+	column proyecto
+		dataType: string
+		lineageTag: ecc03faa-bc11-57af-bf84-f3e8832d1c46
+		summarizeBy: none
+		sourceColumn: proyecto
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_proyecto = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Datos = Origen{[Item = "t_dim_proyecto", Kind = "Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Datos, {
+				        {"bip", type text},
+				        {"nombre", type text},
+				        {"comuna", type text},
+				        {"subtitulo", Int64.Type},
+				        {"unidad_tecnica", type text},
+				        {"situacion", type text},
+				        {"estado_grupo", type text},
+				        {"empresa", type text},
+				        {"marco", type text},
+				        {"anio", Int64.Type},
+				        {"tipo_solicitud", type text},
+				        {"inicio", type date},
+				        {"duracion_dias", Int64.Type},
+				        {"termino", type date},
+				        {"vencimiento", type date},
+				        {"convenio", type date},
+				        {"resolucion", type text},
+				        {"fecha_resolucion", type date},
+				        {"beneficiarios", Int64.Type},
+				        {"ultima_actualizacion", type date},
+				        {"ultima_descripcion", type text},
+				        {"en_corte_vigente", Int64.Type}
+				    }),
+				    Etiqueta = Table.AddColumn(Tipos, "proyecto", each Text.Combine({[bip], [nombre]}, " · "), type text)
+				in
+				    Etiqueta
+
+	annotation PBI_ResultType = Table

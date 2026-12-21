@@ -1,0 +1,114 @@
+table control_conciliacion
+	lineageTag: a0dfd9fd-d5f9-5a90-bb87-e39e0c2513ee
+
+	column subtitulo
+		dataType: string
+		lineageTag: fc05cdaa-30c5-54c9-b75e-58e6ae6eccf4
+		summarizeBy: none
+		sourceColumn: subtitulo
+
+		annotation SummarizationSetBy = Automatic
+
+	column iniciativas
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e940544-f716-5ad1-aec2-1aee6f37439a
+		summarizeBy: none
+		sourceColumn: iniciativas
+
+		annotation SummarizationSetBy = Automatic
+
+	column aprobado
+		dataType: int64
+		formatString: #,0
+		lineageTag: 42a0a224-d99f-5c81-9920-e172de347ddd
+		summarizeBy: none
+		sourceColumn: aprobado
+
+		annotation SummarizationSetBy = Automatic
+
+	column contratado
+		dataType: int64
+		formatString: #,0
+		lineageTag: 08258ebb-8a06-57a0-b720-ce1fede66578
+		summarizeBy: none
+		sourceColumn: contratado
+
+		annotation SummarizationSetBy = Automatic
+
+	column transferido
+		dataType: int64
+		formatString: #,0
+		lineageTag: 81d312a3-33ca-514e-a873-4870db847391
+		summarizeBy: none
+		sourceColumn: transferido
+
+		annotation SummarizationSetBy = Automatic
+
+	column rendido
+		dataType: int64
+		formatString: #,0
+		lineageTag: 451bac82-834e-5828-b134-faa6c5646c63
+		summarizeBy: none
+		sourceColumn: rendido
+
+		annotation SummarizationSetBy = Automatic
+
+	column pagado_planilla
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2ea1e571-7506-5f68-a4fb-52bf5842f541
+		summarizeBy: none
+		sourceColumn: pagado_planilla
+
+		annotation SummarizationSetBy = Automatic
+
+	column solicitudes_libro
+		dataType: int64
+		formatString: 0
+		lineageTag: b72e3425-6a4a-54d5-a7f4-6cb9d440eb76
+		summarizeBy: none
+		sourceColumn: solicitudes_libro
+
+		annotation SummarizationSetBy = Automatic
+
+	column en_tramite_libro
+		dataType: int64
+		formatString: #,0
+		lineageTag: a402e68c-bb85-527a-b2a5-ac8052c983bc
+		summarizeBy: none
+		sourceColumn: en_tramite_libro
+
+		annotation SummarizationSetBy = Automatic
+
+	column ejecutado_libro
+		dataType: int64
+		formatString: #,0
+		lineageTag: 7cb3ff8b-4742-53cb-894a-c651066e9cdb
+		summarizeBy: none
+		sourceColumn: ejecutado_libro
+
+		annotation SummarizationSetBy = Automatic
+
+	partition control_conciliacion = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Datos = Origen{[Item = "t_control_conciliacion", Kind = "Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Datos, {
+				        {"subtitulo", type text},
+				        {"iniciativas", Int64.Type},
+				        {"aprobado", Int64.Type},
+				        {"contratado", Int64.Type},
+				        {"transferido", Int64.Type},
+				        {"rendido", Int64.Type},
+				        {"pagado_planilla", Int64.Type},
+				        {"solicitudes_libro", Int64.Type},
+				        {"en_tramite_libro", Int64.Type},
+				        {"ejecutado_libro", Int64.Type}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

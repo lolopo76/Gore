@@ -1,0 +1,204 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "name": "ac8e1d89d2d051f68df4",
+  "position": {
+    "x": 16,
+    "y": 124,
+    "z": 3000,
+    "height": 240,
+    "width": 1248,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "control_conciliacion"
+                    }
+                  },
+                  "Property": "subtitulo"
+                }
+              },
+              "queryRef": "control_conciliacion.subtitulo",
+              "nativeQueryRef": "subtitulo"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "control_conciliacion"
+                    }
+                  },
+                  "Property": "iniciativas"
+                }
+              },
+              "queryRef": "control_conciliacion.iniciativas",
+              "nativeQueryRef": "iniciativas"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "control_conciliacion"
+                    }
+                  },
+                  "Property": "aprobado"
+                }
+              },
+              "queryRef": "control_conciliacion.aprobado",
+              "nativeQueryRef": "aprobado"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "control_conciliacion"
+                    }
+                  },
+                  "Property": "contratado"
+                }
+              },
+              "queryRef": "control_conciliacion.contratado",
+              "nativeQueryRef": "contratado"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "control_conciliacion"
+                    }
+                  },
+                  "Property": "transferido"
+                }
+              },
+              "queryRef": "control_conciliacion.transferido",
+              "nativeQueryRef": "transferido"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "control_conciliacion"
+                    }
+                  },
+                  "Property": "rendido"
+                }
+              },
+              "queryRef": "control_conciliacion.rendido",
+              "nativeQueryRef": "rendido"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "control_conciliacion"
+                    }
+                  },
+                  "Property": "pagado_planilla"
+                }
+              },
+              "queryRef": "control_conciliacion.pagado_planilla",
+              "nativeQueryRef": "pagado_planilla"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "control_conciliacion"
+                    }
+                  },
+                  "Property": "solicitudes_libro"
+                }
+              },
+              "queryRef": "control_conciliacion.solicitudes_libro",
+              "nativeQueryRef": "solicitudes_libro"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "control_conciliacion"
+                    }
+                  },
+                  "Property": "en_tramite_libro"
+                }
+              },
+              "queryRef": "control_conciliacion.en_tramite_libro",
+              "nativeQueryRef": "en_tramite_libro"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "control_conciliacion"
+                    }
+                  },
+                  "Property": "ejecutado_libro"
+                }
+              },
+              "queryRef": "control_conciliacion.ejecutado_libro",
+              "nativeQueryRef": "ejecutado_libro"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Totales de control (exportación)'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0f3a5d'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

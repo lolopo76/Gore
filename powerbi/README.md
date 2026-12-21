@@ -50,6 +50,15 @@ El repositorio es **público**: los montos, RUT, proveedores y BIP nunca se sube
 
 ## 3. Configuración paso a paso
 
+### 3.0 Lo más simple: informe listo (proyecto .pbip)
+`powerbi/pbip/CarteraMaipo/` es el informe completo (modelo con tablas, relaciones y medidas, y 6 páginas) en
+formato de proyecto de Power BI. Se regenera con `python powerbi/pbip/generar_pbip.py` (lee `dax/medidas.dax`) y
+se entrega como `CarteraMaipo-informe.zip` junto con el Excel. Extraer en `C:\`, abrir `C:\CarteraMaipo\CarteraMaipo.pbip`
+y presionar *Actualizar*. El parámetro `RutaExcel` apunta a `C:\CarteraMaipo\datos\cartera_powerbi.xlsx`.
+Validación hecha: el modelo se lee y re-serializa con el serializador TMDL oficial de Microsoft
+(Microsoft.AnalysisServices), y cada archivo del informe cumple los esquemas JSON publicados por Microsoft.
+Los pasos 3.1 a 3.3 quedan para armarlo a mano.
+
 ### 3.1 GitHub en el PC (una vez)
 1. Instalar **GitHub Desktop** (https://desktop.github.com; se instala en el perfil del usuario, normalmente sin
    permisos de administrador). Si el equipo institucional lo bloquea: en GitHub, botón *Code > Download ZIP* y

@@ -1,0 +1,24 @@
+table dim_unidad_tecnica
+	lineageTag: 246aaf96-063f-508f-945e-8b606af8d3d0
+
+	column unidad_tecnica
+		dataType: string
+		lineageTag: 97293750-cc05-5044-a8bf-ad65afb5719d
+		summarizeBy: none
+		sourceColumn: unidad_tecnica
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_unidad_tecnica = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Datos = Origen{[Item = "t_dim_unidad_tecnica", Kind = "Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Datos, {
+				        {"unidad_tecnica", type text}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

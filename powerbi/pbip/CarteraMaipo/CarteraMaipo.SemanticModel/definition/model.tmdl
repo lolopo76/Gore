@@ -1,0 +1,28 @@
+model Model
+	culture: es-CL
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-CL
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["RutaExcel", "dim_proyecto", "fact_cartera", "fact_solicitud", "dim_subtitulo", "dim_comuna", "dim_estado", "dim_unidad_tecnica", "dim_categoria", "dim_corte", "meta", "control_conciliacion", "Calendario", "Unidad", "Medidas"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_proyecto
+ref table fact_cartera
+ref table fact_solicitud
+ref table dim_subtitulo
+ref table dim_comuna
+ref table dim_estado
+ref table dim_unidad_tecnica
+ref table dim_categoria
+ref table dim_corte
+ref table meta
+ref table control_conciliacion
+ref table Calendario
+ref table Unidad
+ref table Medidas

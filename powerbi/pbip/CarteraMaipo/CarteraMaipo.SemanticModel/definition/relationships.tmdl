@@ -1,0 +1,40 @@
+relationship de8f56f5-cea2-5dc4-96c3-8c42d045f6d2
+	fromColumn: fact_cartera.bip
+	toColumn: dim_proyecto.bip
+
+relationship addda2f9-d6f0-5c9e-b5f8-9899312cc50b
+	fromColumn: fact_solicitud.bip
+	toColumn: dim_proyecto.bip
+
+relationship 1c1f664a-264b-5c89-8407-18871fecd883
+	fromColumn: dim_proyecto.subtitulo
+	toColumn: dim_subtitulo.subtitulo
+
+relationship 4c220fa7-5271-5724-bf1d-a6de239a1db6
+	fromColumn: dim_proyecto.comuna
+	toColumn: dim_comuna.comuna
+
+relationship f9e87f8e-7199-5328-a2ed-9e8956edec49
+	fromColumn: dim_proyecto.unidad_tecnica
+	toColumn: dim_unidad_tecnica.unidad_tecnica
+
+relationship 754953a6-ae51-5fea-bede-13086bd05d0d
+	fromColumn: dim_proyecto.situacion
+	toColumn: dim_estado.situacion
+
+relationship 638aefae-3ce7-593d-871f-73fb20a4b6c2
+	fromColumn: fact_cartera.fecha_corte
+	toColumn: dim_corte.fecha_corte
+
+relationship faf3aae4-662e-5db0-aac7-79d80357e71d
+	fromColumn: fact_solicitud.categoria
+	toColumn: dim_categoria.categoria
+
+relationship 7b51e0d6-0311-5ef1-aea3-89b6d364419b
+	fromColumn: fact_solicitud.fecha_derivacion
+	toColumn: Calendario.Fecha
+
+relationship a01a220f-62ee-5036-a82a-d08deb7e8801
+	isActive: false
+	fromColumn: fact_solicitud.fecha_ejecucion
+	toColumn: Calendario.Fecha

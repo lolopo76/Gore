@@ -1,0 +1,24 @@
+{
+  "name": "GORE Maipo",
+  "dataColors": [
+    "#0f3a5d",
+    "#671CA8",
+    "#eb4606",
+    "#3d7ab8",
+    "#9b6fd0",
+    "#f08a5d",
+    "#2E7D32",
+    "#F9A825",
+    "#C62828",
+    "#6b7a8f"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1f2a37",
+  "tableAccent": "#671CA8",
+  "good": "#2E7D32",
+  "neutral": "#F9A825",
+  "bad": "#C62828",
+  "maximum": "#671CA8",
+  "center": "#c9b3e6",
+  "minimum": "#f3eefa"
+}

@@ -1,0 +1,44 @@
+table dim_comuna
+	lineageTag: 872dbe8a-1919-5e13-8fea-0edf0ac5e62c
+
+	column comuna
+		dataType: string
+		lineageTag: 2f3c0889-3ca8-55ad-bac4-8c2d7a212833
+		summarizeBy: none
+		sourceColumn: comuna
+		sortByColumn: orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column provincia
+		dataType: string
+		lineageTag: 41d79f91-f71d-5ea3-97a7-747495da4d76
+		summarizeBy: none
+		sourceColumn: provincia
+
+		annotation SummarizationSetBy = Automatic
+
+	column orden
+		dataType: int64
+		formatString: 0
+		lineageTag: 00701c82-dc22-5c40-8842-957dc707c377
+		summarizeBy: none
+		sourceColumn: orden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_comuna = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
+				    Datos = Origen{[Item = "t_dim_comuna", Kind = "Table"]}[Data],
+				    Tipos = Table.TransformColumnTypes(Datos, {
+				        {"comuna", type text},
+				        {"provincia", type text},
+				        {"orden", Int64.Type}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

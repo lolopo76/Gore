@@ -1,0 +1,42 @@
+table Unidad
+	lineageTag: b3a741da-3ce3-5fbd-8d7a-fe44e398106b
+
+	column Unidad
+		dataType: string
+		lineageTag: 1cf455e6-e675-551d-b1dc-fa3df9a1015d
+		summarizeBy: none
+		sourceColumn: Unidad
+		sortByColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Divisor
+		dataType: int64
+		formatString: 0
+		lineageTag: 558129d9-bdd2-55e0-adda-267b7b952088
+		summarizeBy: none
+		sourceColumn: Divisor
+
+		annotation SummarizationSetBy = Automatic
+
+	column Orden
+		dataType: int64
+		formatString: 0
+		lineageTag: a0a83577-ef54-5433-9477-d7bd39695522
+		summarizeBy: none
+		sourceColumn: Orden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Unidad = m
+		mode: import
+		source =
+				let
+				    Origen = #table(
+				        type table [Unidad = text, Divisor = Int64.Type, Orden = Int64.Type],
+				        {{"CLP", 1, 1}, {"M$", 1000, 2}, {"MM$", 1000000, 3}}
+				    )
+				in
+				    Origen
+
+	annotation PBI_ResultType = Table

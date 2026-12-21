@@ -164,6 +164,10 @@ DEFINE
     MEASURE Medidas[Derivado (vista)] = DIVIDE ( [Monto Derivado], [Divisor] )
     MEASURE Medidas[Ejecutado Tesorería (vista)] = DIVIDE ( [Monto Ejecutado Tesorería], [Divisor] )
     MEASURE Medidas[En Trámite (vista)] = DIVIDE ( [Monto en Trámite], [Divisor] )
+    MEASURE Medidas[Pagado Tesorería (vista)] = DIVIDE ( [Monto Pagado Tesorería], [Divisor] )
+    MEASURE Medidas[Por Pagar (vista)] = DIVIDE ( [Por Pagar], [Divisor] )
+    MEASURE Medidas[Cursado sin Egreso (vista)] = DIVIDE ( [Monto Cursado sin Egreso], [Divisor] )
+    MEASURE Medidas[Solicitudes Monto (vista)] = DIVIDE ( SUM ( fact_solicitud[monto] ), [Divisor] )
 
     // ============ 4. Formato condicional (colores GORE y semáforo) ============
     MEASURE Medidas[Color Estado] =

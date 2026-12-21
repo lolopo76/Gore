@@ -94,8 +94,12 @@ table control_conciliacion
 		mode: import
 		source =
 				let
-				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
-				    Datos = Origen{[Item = "t_control_conciliacion", Kind = "Table"]}[Data],
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), true, true),
+				    ComoTabla = Table.SelectRows(Origen, each [Kind] = "Table" and Text.Lower([Item]) = "t_control_conciliacion"),
+				    ComoHoja = Table.SelectRows(Origen, each [Kind] = "Sheet" and Text.Lower(Text.Trim([Item])) = "control_conciliacion"),
+				    Datos = if Table.RowCount(ComoTabla) > 0 then ComoTabla{0}[Data]
+				        else if Table.RowCount(ComoHoja) > 0 then ComoHoja{0}[Data]
+				        else error Error.Record("Falta la hoja control_conciliacion", "El archivo " & RutaExcel & " no tiene la hoja control_conciliacion. Reemplácelo por el cartera_powerbi.xlsx más reciente."),
 				    Tipos = Table.TransformColumnTypes(Datos, {
 				        {"subtitulo", type text},
 				        {"iniciativas", Int64.Type},

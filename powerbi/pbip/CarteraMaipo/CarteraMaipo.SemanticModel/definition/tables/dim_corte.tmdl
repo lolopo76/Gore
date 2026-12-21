@@ -33,8 +33,12 @@ table dim_corte
 		mode: import
 		source =
 				let
-				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
-				    Datos = Origen{[Item = "t_dim_corte", Kind = "Table"]}[Data],
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), true, true),
+				    ComoTabla = Table.SelectRows(Origen, each [Kind] = "Table" and Text.Lower([Item]) = "t_dim_corte"),
+				    ComoHoja = Table.SelectRows(Origen, each [Kind] = "Sheet" and Text.Lower(Text.Trim([Item])) = "dim_corte"),
+				    Datos = if Table.RowCount(ComoTabla) > 0 then ComoTabla{0}[Data]
+				        else if Table.RowCount(ComoHoja) > 0 then ComoHoja{0}[Data]
+				        else error Error.Record("Falta la hoja dim_corte", "El archivo " & RutaExcel & " no tiene la hoja dim_corte. Reemplácelo por el cartera_powerbi.xlsx más reciente."),
 				    Tipos = Table.TransformColumnTypes(Datos, {
 				        {"fecha_corte", type date},
 				        {"tipo", type text},

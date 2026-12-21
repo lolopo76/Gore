@@ -105,8 +105,14 @@ def m_excel(tabla):
     if tabla == 'dim_proyecto':
         extra = ',\n    Etiqueta = Table.AddColumn(Tipos, "proyecto", each Text.Combine({[bip], [nombre]}, " · "), type text)'
         final = 'Etiqueta'
-    return (f'let\n    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),\n'
-            f'    Datos = Origen{{[Item = "t_{tabla}", Kind = "Table"]}}[Data],\n'
+    # Busca la tabla de Excel t_<hoja>; si el archivo no la trae (Excel antiguo), usa la hoja <hoja>
+    # con la primera fila como encabezado. Si no hay ninguna, el error dice qué falta y dónde.
+    return (f'let\n    Origen = Excel.Workbook(File.Contents(RutaExcel), true, true),\n'
+            f'    ComoTabla = Table.SelectRows(Origen, each [Kind] = "Table" and Text.Lower([Item]) = "t_{tabla}"),\n'
+            f'    ComoHoja = Table.SelectRows(Origen, each [Kind] = "Sheet" and Text.Lower(Text.Trim([Item])) = "{tabla}"),\n'
+            f'    Datos = if Table.RowCount(ComoTabla) > 0 then ComoTabla{{0}}[Data]\n'
+            f'        else if Table.RowCount(ComoHoja) > 0 then ComoHoja{{0}}[Data]\n'
+            f'        else error Error.Record("Falta la hoja {tabla}", "El archivo " & RutaExcel & " no tiene la hoja {tabla}. Reemplácelo por el cartera_powerbi.xlsx más reciente."),\n'
             f'    Tipos = Table.TransformColumnTypes(Datos, {{\n{tipos}\n    }}){extra}\nin\n    {final}')
 
 

@@ -210,8 +210,12 @@ table fact_solicitud
 		mode: import
 		source =
 				let
-				    Origen = Excel.Workbook(File.Contents(RutaExcel), null, true),
-				    Datos = Origen{[Item = "t_fact_solicitud", Kind = "Table"]}[Data],
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), true, true),
+				    ComoTabla = Table.SelectRows(Origen, each [Kind] = "Table" and Text.Lower([Item]) = "t_fact_solicitud"),
+				    ComoHoja = Table.SelectRows(Origen, each [Kind] = "Sheet" and Text.Lower(Text.Trim([Item])) = "fact_solicitud"),
+				    Datos = if Table.RowCount(ComoTabla) > 0 then ComoTabla{0}[Data]
+				        else if Table.RowCount(ComoHoja) > 0 then ComoHoja{0}[Data]
+				        else error Error.Record("Falta la hoja fact_solicitud", "El archivo " & RutaExcel & " no tiene la hoja fact_solicitud. Reemplácelo por el cartera_powerbi.xlsx más reciente."),
 				    Tipos = Table.TransformColumnTypes(Datos, {
 				        {"id_solicitud", type text},
 				        {"bip", type text},

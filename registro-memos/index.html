@@ -71,6 +71,10 @@ dialog h2{margin:0 0 12px;font-size:17px;color:var(--brand)}
 .resumen tr.tot td{font-weight:700;background:var(--brand-soft)}
 h3{color:var(--brand);margin:20px 0 8px;font-size:15px}
 .print-only{display:none}
+.pdf-hoja{width:100%;box-sizing:border-box;background:#fff;color:#000;padding:2px;font-size:12px}
+.pdf-hoja table{width:100%;font-size:11px}
+.pdf-hoja .wrapt{overflow:visible;max-height:none}
+.pdf-hoja td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .aviso{background:var(--warn-soft);border:1px solid #e8c77a;padding:10px 12px;border-radius:var(--r);margin-bottom:12px;font-size:13px}
 @media print{
   header,nav,.bar,.noprint,.aviso{display:none!important}
@@ -130,7 +134,8 @@ h3{color:var(--brand);margin:20px 0 8px;font-size:15px}
       <label>Año<select id="iAnio"></select></label>
       <label>U.T.<select id="iUT"></select></label>
       <label>Funcionario<input id="iFunc" value="Rodrigo López" size="22"></label>
-      <button class="b" onclick="window.print()">Imprimir / Guardar PDF</button>
+      <button class="b" id="btnPdf" onclick="descargarPDF()">Descargar PDF</button>
+      <button class="b b2" onclick="window.print()">Imprimir</button>
     </div>
     <div class="print-only">
       <h2 style="margin:0;color:#0f3a5d">Informe mensual de gestión – Memos Unidades Técnicas</h2>
@@ -384,6 +389,33 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.query
   ['registro','informe','resumen'].forEach(v=>$('v-'+v).hidden=v!==b.dataset.v)});
 ['fTxt','fAnio','fMes','fUT','fSagir','fRev'].forEach(i=>$(i).addEventListener('input',renderRegistro));
 ['iAnio','iMes','iUT','iFunc'].forEach(i=>$(i).addEventListener('input',renderInforme));
+
+/* ---------- PDF del informe mensual (html2pdf, cargado solo al usarlo) ---------- */
+let pdfLib=null;
+function cargarPdfLib(){
+  return pdfLib||(pdfLib=new Promise((ok,err)=>{const sc=document.createElement('script');sc.src='vendor/html2pdf.bundle.min.js';
+    sc.onload=()=>ok(window.html2pdf);sc.onerror=()=>{pdfLib=null;err(new Error('No se pudo cargar el generador de PDF'))};document.head.appendChild(sc)}));
+}
+async function descargarPDF(){
+  const btn=$('btnPdf'),txt=btn.textContent; btn.disabled=true; btn.textContent='Generando PDF…';
+  try{
+    const html2pdf=await cargarPdfLib();
+    const src=$('v-informe'), cont=document.createElement('div');
+    cont.className='pdf-hoja';
+    for(const n of src.children){ if(n.classList.contains('bar')) continue; cont.appendChild(n.cloneNode(true)); }
+    cont.querySelectorAll('.print-only').forEach(n=>n.style.display='block');
+    const a=+$('iAnio').value,m=+$('iMes').value,u=$('iUT').value;
+    const nombre=`Informe_mensual_${a}-${String(m).padStart(2,'0')}${u?'_'+corto(u).replace(/[^\w]+/g,'_'):''}.pdf`;
+    await html2pdf().set({
+      margin:[8,8,10,8], filename:nombre,
+      image:{type:'jpeg',quality:0.95},
+      html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0},
+      jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},
+      pagebreak:{mode:['css','legacy'],avoid:'tr'}
+    }).from(cont).save();
+  }catch(e){ alert(e.message+'. Puedes usar "Imprimir" y elegir "Guardar como PDF".'); }
+  finally{ btn.disabled=false; btn.textContent=txt; }
+}
 $('rAnio').addEventListener('input',renderResumen);
 $('btnNueva').onclick=()=>abrir(null);
 $('tReg').tBodies[0].addEventListener('click',ev=>{const tr=ev.target.closest('tr');if(tr)abrir(db.gestiones.find(g=>g.id===+tr.dataset.id))});

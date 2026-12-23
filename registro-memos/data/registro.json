@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-18",
+ "actualizado": "2026-12-23",
  "gestiones": [
   {
    "id": 1,
@@ -1903,6 +1903,22 @@
    "asociado": "",
    "sagir": "Sí",
    "obs": "",
+   "revisar": false
+  },
+  {
+   "id": 118,
+   "memo": 329082,
+   "fecha": "",
+   "deriv": "DAF",
+   "memo_ut": 1587,
+   "fecha_ut": "2026-12-23",
+   "ut": "MUNICIPALIDAD DE BUIN",
+   "bip": 30369572,
+   "materia": "Endoso",
+   "monto": 153000000,
+   "asociado": "",
+   "sagir": "No",
+   "obs": "Endoso - Garantia",
    "revisar": false
   }
  ],

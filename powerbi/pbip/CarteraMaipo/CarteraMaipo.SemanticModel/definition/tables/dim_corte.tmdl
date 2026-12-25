@@ -1,0 +1,50 @@
+table dim_corte
+	lineageTag: 6b636ace-0a8d-51d2-b9c1-b3918a4984cb
+
+	column fecha_corte
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: 45899829-0881-5bab-a2b4-88cc195c1a9d
+		summarizeBy: none
+		sourceColumn: fecha_corte
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column tipo
+		dataType: string
+		lineageTag: 07f6bc17-091d-5d1e-b94b-faf8281ebea1
+		summarizeBy: none
+		sourceColumn: tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	column es_vigente
+		dataType: int64
+		formatString: 0
+		lineageTag: 4309b58c-f3a8-5e96-8e0a-aa634e676d3f
+		summarizeBy: none
+		sourceColumn: es_vigente
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_corte = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), true, true),
+				    ComoTabla = Table.SelectRows(Origen, each [Kind] = "Table" and Text.Lower([Item]) = "t_dim_corte"),
+				    ComoHoja = Table.SelectRows(Origen, each [Kind] = "Sheet" and Text.Lower(Text.Trim([Item])) = "dim_corte"),
+				    Datos = if Table.RowCount(ComoTabla) > 0 then ComoTabla{0}[Data]
+				        else if Table.RowCount(ComoHoja) > 0 then ComoHoja{0}[Data]
+				        else error Error.Record("Falta la hoja dim_corte", "El archivo " & RutaExcel & " no tiene la hoja dim_corte. Reemplácelo por el cartera_powerbi.xlsx más reciente."),
+				    Tipos = Table.TransformColumnTypes(Datos, {
+				        {"fecha_corte", type date},
+				        {"tipo", type text},
+				        {"es_vigente", Int64.Type}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

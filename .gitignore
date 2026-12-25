@@ -33,3 +33,6 @@ data/processed/*
 !powerbi/schemas/*.csv
 *.pbix
 .pbi/
+# Proyecto Power BI generado (solo definición, sin datos)
+!powerbi/pbip/**/*.json
+powerbi/pbip/**/.pbi/

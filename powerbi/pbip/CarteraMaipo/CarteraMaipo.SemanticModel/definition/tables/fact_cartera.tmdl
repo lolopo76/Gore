@@ -1,0 +1,121 @@
+table fact_cartera
+	lineageTag: f26cfd1d-49e8-5671-8a38-6d4a820373bb
+
+	column fecha_corte
+		dataType: dateTime
+		isHidden
+		formatString: dd-mm-yyyy
+		lineageTag: d2fe44fe-878d-5dfd-965e-99762dc8b3b4
+		summarizeBy: none
+		sourceColumn: fecha_corte
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column bip
+		dataType: string
+		isHidden
+		lineageTag: 1f81e462-6dd5-51c6-9973-dd69bb81f4a7
+		summarizeBy: none
+		sourceColumn: bip
+
+		annotation SummarizationSetBy = Automatic
+
+	column situacion
+		dataType: string
+		lineageTag: d8eef3de-d7ab-5465-bf49-856cd60bcb2b
+		summarizeBy: none
+		sourceColumn: situacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_aprobado
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4baa28b6-d2a3-5caf-b63b-6685c65bb92d
+		summarizeBy: none
+		sourceColumn: monto_aprobado
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_contratado
+		dataType: int64
+		formatString: #,0
+		lineageTag: a399094e-c83f-59e7-b010-3426570263ff
+		summarizeBy: none
+		sourceColumn: monto_contratado
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_costo_total
+		dataType: int64
+		formatString: #,0
+		lineageTag: a39f1586-cd90-56ae-ba75-9738b155301b
+		summarizeBy: none
+		sourceColumn: monto_costo_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_transferido
+		dataType: int64
+		formatString: #,0
+		lineageTag: aa8efbd5-152b-5b14-b50b-f6293c019a99
+		summarizeBy: none
+		sourceColumn: monto_transferido
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_rendido
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9274fdc0-26b7-588f-9a28-fbefaba7a7ee
+		summarizeBy: none
+		sourceColumn: monto_rendido
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto_pagado_planilla
+		dataType: int64
+		formatString: #,0
+		lineageTag: 40b98c88-9672-59f6-8fed-570c0d9a3c38
+		summarizeBy: none
+		sourceColumn: monto_pagado_planilla
+
+		annotation SummarizationSetBy = Automatic
+
+	column avance_fisico
+		dataType: double
+		formatString: 0.0
+		lineageTag: f86ab36a-2bc0-507f-9ed2-92e9c6f523f6
+		summarizeBy: none
+		sourceColumn: avance_fisico
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_cartera = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), true, true),
+				    ComoTabla = Table.SelectRows(Origen, each [Kind] = "Table" and Text.Lower([Item]) = "t_fact_cartera"),
+				    ComoHoja = Table.SelectRows(Origen, each [Kind] = "Sheet" and Text.Lower(Text.Trim([Item])) = "fact_cartera"),
+				    Datos = if Table.RowCount(ComoTabla) > 0 then ComoTabla{0}[Data]
+				        else if Table.RowCount(ComoHoja) > 0 then ComoHoja{0}[Data]
+				        else error Error.Record("Falta la hoja fact_cartera", "El archivo " & RutaExcel & " no tiene la hoja fact_cartera. Reemplácelo por el cartera_powerbi.xlsx más reciente."),
+				    Tipos = Table.TransformColumnTypes(Datos, {
+				        {"fecha_corte", type date},
+				        {"bip", type text},
+				        {"situacion", type text},
+				        {"monto_aprobado", Int64.Type},
+				        {"monto_contratado", Int64.Type},
+				        {"monto_costo_total", Int64.Type},
+				        {"monto_transferido", Int64.Type},
+				        {"monto_rendido", Int64.Type},
+				        {"monto_pagado_planilla", Int64.Type},
+				        {"avance_fisico", type number}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

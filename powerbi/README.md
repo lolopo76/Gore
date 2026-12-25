@@ -50,6 +50,15 @@ El repositorio es **público**: los montos, RUT, proveedores y BIP nunca se sube
 
 ## 3. Configuración paso a paso
 
+### 3.0 Lo más simple: informe listo (proyecto .pbip)
+`powerbi/pbip/CarteraMaipo/` es el informe completo (modelo con tablas, relaciones y medidas, y 6 páginas) en
+formato de proyecto de Power BI. Se regenera con `python powerbi/pbip/generar_pbip.py` (lee `dax/medidas.dax`) y
+se entrega como `CarteraMaipo-informe.zip` junto con el Excel. Extraer en `C:\`, abrir `C:\CarteraMaipo\CarteraMaipo.pbip`
+y presionar *Actualizar*. El parámetro `RutaExcel` apunta a `C:\CarteraMaipo\datos\cartera_powerbi.xlsx`.
+Validación hecha: el modelo se lee y re-serializa con el serializador TMDL oficial de Microsoft
+(Microsoft.AnalysisServices), y cada archivo del informe cumple los esquemas JSON publicados por Microsoft.
+Los pasos 3.1 a 3.3 quedan para armarlo a mano.
+
 ### 3.1 GitHub en el PC (una vez)
 1. Instalar **GitHub Desktop** (https://desktop.github.com; se instala en el perfil del usuario, normalmente sin
    permisos de administrador). Si el equipo institucional lo bloquea: en GitHub, botón *Code > Download ZIP* y
@@ -60,30 +69,38 @@ El repositorio es **público**: los montos, RUT, proveedores y BIP nunca se sube
    ejecutar en una terminal `pip install openpyxl`.
 
 ### 3.2 Datos de cada semana
-- **Opción A (sin Python):** después de cada carga semanal del panel quedan los CSV listos en la carpeta del
+- **Opción A (sin Python):** después de cada carga semanal del panel quedan `cartera_powerbi.xlsx` y los CSV listos en la carpeta del
   proyecto `Control Cartera Maipo/powerbi/processed/`. Descargarlos a `C:\CarteraMaipo\gore\data\processed\`.
 - **Opción B (con Python):** copiar `Control Cartera Maipo/panel/data/sistema.json` y la carpeta
   `Control Cartera Maipo/panel/estado/` a `C:\CarteraMaipo\gore\data\panel\` y hacer doble clic en
   `powerbi\actualizar.bat` (hace `git pull`, genera los CSV y valida el contrato).
 
-### 3.3 Power BI Desktop (una vez)
-1. *Archivo > Opciones > Configuración regional*: idioma del modelo Español (Chile). En *Carga de datos* desactivar
-   **Fecha y hora automáticas** (se usa la tabla Calendario).
-2. *Inicio > Transformar datos > Administrar parámetros > Nuevo*: nombre `RutaDatos`, tipo Texto, valor
-   `C:\CarteraMaipo\gore\data\processed\` (con `\` final).
-3. *Nuevo origen > Consulta en blanco > Editor avanzado* y pegar cada archivo de `powerquery/`, poniendo a la
-   consulta el nombre indicado: `fnLeerCsv`, `Proyectos`, `Cartera`, `Solicitudes`, `Subtitulo`, `Comuna`, `Estado`,
-   `UnidadTecnica`, `Categoria`, `Corte`, `Meta`, `Conciliacion`. *Cerrar y aplicar*.
-4. *Modelado > Nueva tabla*: pegar `Calendario` y `Unidad` de `dax/tablas.dax`. Marcar Calendario como tabla de
-   fechas (columna `Fecha`).
-5. *Vista de modelo*: crear las relaciones de la sección 4 (y borrar las que Power BI haya detectado solo).
-6. *Inicio > Escribir datos*: tabla vacía llamada `Medidas` > Cargar. Luego *Vista de consultas DAX*, pegar
-   `dax/medidas.dax`, *Ejecutar* y clic en **Actualizar modelo con cambios**. Ocultar `Columna1`.
+### 3.3 Power BI Desktop (una vez) – ruta recomendada: un solo Excel, sin pegar consultas
+Todas las tablas vienen como hojas de `cartera_powerbi.xlsx`. Los nombres de las hojas son los nombres de tabla que
+usan las medidas DAX: **no se renombran**.
+
+1. Copiar `cartera_powerbi.xlsx` a `C:\CarteraMaipo\datos\` (cada viernes se reemplaza el mismo archivo).
+2. Abrir Power BI Desktop con un informe en blanco. *Archivo > Opciones y configuración > Opciones*:
+   - *Archivo actual > Carga de datos*: desmarcar **Fecha y hora automáticas** y desmarcar **Detectar
+     automáticamente nuevas relaciones después de cargar los datos**. Aceptar.
+3. *Inicio > Obtener datos > Libro de Excel* > elegir el archivo > en el navegador marcar las 11 hojas
+   (`control_conciliacion`, `dim_categoria`, `dim_comuna`, `dim_corte`, `dim_estado`, `dim_proyecto`,
+   `dim_subtitulo`, `dim_unidad_tecnica`, `fact_cartera`, `fact_solicitud`, `meta`) > **Cargar**.
+4. *Modelado > Nueva tabla*, tres veces, pegando cada una de `dax/tablas.dax` (`Calendario`, `Unidad`) y luego
+   `Medidas = ROW ( "x", 1 )`.
+5. *Modelado > Administrar relaciones > Nueva*: crear las 10 relaciones de la sección 4 (la última, con
+   `fact_solicitud[fecha_ejecucion]`, se crea con la casilla **Activar esta relación desmarcada**).
+6. *Vista de consultas DAX* (icono de la izquierda) > pegar `dax/medidas.dax` completo > *Ejecutar* > clic en
+   **Actualizar modelo con cambios** (aparece sobre la línea DEFINE). Debe mostrar la tabla de prueba por subtítulo.
 7. Formatos: montos `#,0`; medidas `%` en porcentaje con 1 decimal; medidas *(vista)* `#,0.0`.
-8. Tema: *Vista > Temas > Personalizar*: azul `#0f3a5d`, morado `#671CA8`, naranjo `#eb4606` (colores GORE del
-   panel). El semáforo verde/ámbar/rojo sale de las medidas `Color …`.
+8. Tema: *Vista > Temas > Personalizar*: azul `#0f3a5d`, morado `#671CA8`, naranjo `#eb4606`.
 9. Guardar como `C:\CarteraMaipo\Cartera Maipo.pbix` (**fuera** de la carpeta del repositorio).
-   Opcional: *Archivo > Exportar > Plantilla de Power BI* (`.pbit`, sin datos) para respaldar el diseño.
+
+**Ruta alternativa con CSV y Power Query (para quien ya maneje el Editor avanzado).** Crear el parámetro
+`RutaDatos` (texto, ruta de `data\processed\` con `\` final) y, por cada archivo de `powerquery/` desde `01_`,
+crear una *Consulta en blanco > Editor avanzado*, borrar el texto inicial, pegar el archivo y nombrar la consulta
+como el archivo sin número (`fnLeerCsv`, `dim_proyecto`, `fact_cartera`, …). Los nombres quedan iguales a los de
+la ruta Excel, así que los pasos 4 a 9 son los mismos.
 
 ### 3.4 Cada viernes
 1. Panel: carga semanal habitual (planillas → `build_data` → `ledger`).
@@ -93,34 +110,34 @@ El repositorio es **público**: los montos, RUT, proveedores y BIP nunca se sube
 ## 4. Modelo estrella
 
 ```
- Subtitulo ─┐                         ┌──► Cartera  (BIP × corte semanal)  ◄── Corte
- Comuna ────┤                         │
- UnidadTec ─┼──► Proyectos (1 x BIP) ─┤
- Estado ────┘                         └──► Solicitudes (1 x trámite)  ◄── Categoria
-                                                 ▲   ▲ (inactiva: fecha_ejecucion)
-                                     Calendario ─┘───┘ (activa: fecha_derivacion)
- Unidad, Meta, Conciliacion: sin relaciones
+ dim_subtitulo ──────┐                              ┌──► fact_cartera (BIP × corte semanal) ◄── dim_corte
+ dim_comuna ─────────┤                              │
+ dim_unidad_tecnica ─┼──► dim_proyecto (1 x BIP) ───┤
+ dim_estado ─────────┘                              └──► fact_solicitud (1 x trámite) ◄── dim_categoria
+                                                              ▲   ▲ (inactiva: fecha_ejecucion)
+                                                  Calendario ─┘───┘ (activa: fecha_derivacion)
+ Unidad, Medidas, meta, control_conciliacion: sin relaciones
 ```
 
 | Desde (1) | Hacia (*) | Dirección | Activa |
 |---|---|---|---|
-| Proyectos[bip] | Cartera[bip] | Única | Sí |
-| Proyectos[bip] | Solicitudes[bip] | Única | Sí |
-| Subtitulo[subtitulo] | Proyectos[subtitulo] | Única | Sí |
-| Comuna[comuna] | Proyectos[comuna] | Única | Sí |
-| UnidadTecnica[unidad_tecnica] | Proyectos[unidad_tecnica] | Única | Sí |
-| Estado[situacion] | Proyectos[situacion] | Única | Sí |
-| Corte[fecha_corte] | Cartera[fecha_corte] | Única | Sí |
-| Categoria[categoria] | Solicitudes[categoria] | Única | Sí |
-| Calendario[Fecha] | Solicitudes[fecha_derivacion] | Única | Sí |
-| Calendario[Fecha] | Solicitudes[fecha_ejecucion] | Única | **No** (se usa con `USERELATIONSHIP`) |
+| dim_proyecto[bip] | fact_cartera[bip] | Única | Sí |
+| dim_proyecto[bip] | fact_solicitud[bip] | Única | Sí |
+| dim_subtitulo[subtitulo] | dim_proyecto[subtitulo] | Única | Sí |
+| dim_comuna[comuna] | dim_proyecto[comuna] | Única | Sí |
+| dim_unidad_tecnica[unidad_tecnica] | dim_proyecto[unidad_tecnica] | Única | Sí |
+| dim_estado[situacion] | dim_proyecto[situacion] | Única | Sí |
+| dim_corte[fecha_corte] | fact_cartera[fecha_corte] | Única | Sí |
+| dim_categoria[categoria] | fact_solicitud[categoria] | Única | Sí |
+| Calendario[Fecha] | fact_solicitud[fecha_derivacion] | Única | Sí |
+| Calendario[Fecha] | fact_solicitud[fecha_ejecucion] | Única | **No** (se usa con `USERELATIONSHIP`) |
 
-**Granularidad.** `Cartera` es una foto semanal (semiaditiva en el tiempo): las medidas toman solo el corte
-seleccionado o el último, nunca suman cortes. `Solicitudes` es aditiva: cada fila es un memo/trámite del libro de
-movimientos. Las dimensiones de segmentación (subtítulo, comuna, unidad técnica, estado) cuelgan de `Proyectos`, que
+**Granularidad.** `fact_cartera` es una foto semanal (semiaditiva en el tiempo): las medidas toman solo el corte
+seleccionado o el último, nunca suman cortes. `fact_solicitud` es aditiva: cada fila es un memo/trámite del libro de
+movimientos. Las dimensiones de segmentación (subtítulo, comuna, unidad técnica, estado) cuelgan de `dim_proyecto`, que
 filtra a los dos hechos; así un mismo segmentador sirve para la planilla y para los trámites sin relaciones
 ambiguas ni bidireccionales. El estado usado para segmentar es el del corte vigente; la situación de cada corte
-queda en `Cartera[situacion]` para ver la historia.
+queda en `fact_cartera[situacion]` para ver la historia.
 
 ## 5. Medidas DAX clave (`dax/medidas.dax`)
 
@@ -155,21 +172,21 @@ Unidad (CLP/M$/MM$)** sincronizados (*Vista > Sincronizar segmentaciones*) y una
    Pagado Planilla y Pagado Tesorería. Tabla de pagos en trámite (Solicitudes, clase = pago) con días desde la
    derivación. Tarjetas Por Pagar y Monto Cursado sin Egreso.
 4. **Trazabilidad de fondos y derivaciones.** Columnas por mes (Calendario[Mes Año]) de Monto Derivado vs Monto
-   Ejecutado Tesorería. Barras apiladas por Categoria[nombre]. Medidor % Derivado Ejecutado. Tabla de solicitudes
+   Ejecutado Tesorería. Barras apiladas por dim_categoria[nombre]. Medidor % Derivado Ejecutado. Tabla de solicitudes
    en trámite y devueltas (BIP, tipo, memo, monto, ubicación, días; color `Color Días en Trámite`). Tarjetas:
    Iniciativas Derivadas, Iniciativas en Liberación de Fondos, Días Promedio Derivación a Ejecución.
-5. **Detalle por comuna e iniciativa (obtención de detalles).** Campo de obtención de detalles: `Proyectos[bip]`.
+5. **Detalle por comuna e iniciativa (obtención de detalles).** Campo de obtención de detalles: `dim_proyecto[bip]`.
    Ficha (nombre, UT, situación, empresa, inicio, vencimiento, avance, última observación), tarjetas de montos,
    línea por corte (Aprobado, Contratado, Transferido/Pagado, Rendido) y tabla de todas sus solicitudes. Clic
    derecho en cualquier BIP de otra página > *Obtener detalles*.
-6. **Control (oculta).** Tabla `Conciliacion` y la misma tabla calculada con medidas, para el checklist.
+6. **Control (oculta).** Tabla `control_conciliacion` y la misma tabla calculada con medidas, para el checklist.
 
 ## 7. Checklist de validación antes de publicar capturas o informes
 
 1. `actualizar.bat` (o el script) terminó sin `ERROR`. Los avisos se leen y se aceptan o se corrigen en la planilla.
 2. `[Texto Corte]` muestra la fecha de la última carga del panel (la del *Historial de cargas* del panel).
 3. **Iniciativas** por subtítulo = conteo del panel (pestaña Proyectos, selector comuna + subtítulo).
-4. Aprobado, Contratado, Transferido, Rendido y Pagado Planilla por subtítulo = página *Control* = `Conciliacion`
+4. Aprobado, Contratado, Transferido, Rendido y Pagado Planilla por subtítulo = página *Control* = `control_conciliacion`
    (diferencia 0). Si difieren, el modelo no se refrescó completo o un filtro de página quedó aplicado.
 5. Monto en Trámite y Solicitudes en Trámite = pestaña *Movimientos por unidad técnica* del panel, mismo período,
    estado «En trámite» + «Devuelto a tu bandeja».

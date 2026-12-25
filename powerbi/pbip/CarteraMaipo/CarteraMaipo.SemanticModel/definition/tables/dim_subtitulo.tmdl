@@ -1,0 +1,66 @@
+table dim_subtitulo
+	lineageTag: cdbe6ac3-c134-51d5-90ce-971e861ff0cf
+
+	column subtitulo
+		dataType: int64
+		formatString: 0
+		lineageTag: 74d1fcdb-db19-5f4c-9f47-08c584ad7ce6
+		summarizeBy: none
+		sourceColumn: subtitulo
+
+		annotation SummarizationSetBy = Automatic
+
+	column descripcion
+		dataType: string
+		lineageTag: ad0fda6f-f6d5-5d2b-bf1b-1ae93c07b599
+		summarizeBy: none
+		sourceColumn: descripcion
+
+		annotation SummarizationSetBy = Automatic
+
+	column familia
+		dataType: string
+		lineageTag: 887cbcb4-1c57-53cf-ba56-65a55a484e49
+		summarizeBy: none
+		sourceColumn: familia
+
+		annotation SummarizationSetBy = Automatic
+
+	column mecanismo
+		dataType: string
+		lineageTag: ffcc3c1a-ca7f-5a5e-a898-14b9776d8279
+		summarizeBy: none
+		sourceColumn: mecanismo
+
+		annotation SummarizationSetBy = Automatic
+
+	column etiqueta
+		dataType: string
+		lineageTag: 7a7cb55c-df48-51e7-a2e0-7a1dee04a066
+		summarizeBy: none
+		sourceColumn: etiqueta
+		sortByColumn: subtitulo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_subtitulo = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), true, true),
+				    ComoTabla = Table.SelectRows(Origen, each [Kind] = "Table" and Text.Lower([Item]) = "t_dim_subtitulo"),
+				    ComoHoja = Table.SelectRows(Origen, each [Kind] = "Sheet" and Text.Lower(Text.Trim([Item])) = "dim_subtitulo"),
+				    Datos = if Table.RowCount(ComoTabla) > 0 then ComoTabla{0}[Data]
+				        else if Table.RowCount(ComoHoja) > 0 then ComoHoja{0}[Data]
+				        else error Error.Record("Falta la hoja dim_subtitulo", "El archivo " & RutaExcel & " no tiene la hoja dim_subtitulo. Reemplácelo por el cartera_powerbi.xlsx más reciente."),
+				    Tipos = Table.TransformColumnTypes(Datos, {
+				        {"subtitulo", Int64.Type},
+				        {"descripcion", type text},
+				        {"familia", type text},
+				        {"mecanismo", type text},
+				        {"etiqueta", type text}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

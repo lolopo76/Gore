@@ -1,0 +1,4 @@
+expression RutaExcel = "C:\CarteraMaipo\datos\cartera_powerbi.xlsx" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: fd5c0216-c51e-5722-ade0-8c7fc93d6d49
+
+	annotation PBI_ResultType = Text

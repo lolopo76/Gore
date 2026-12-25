@@ -354,6 +354,8 @@ def escribir_xlsx(ruta, tablas):
     except ImportError:
         print('AVISO: falta openpyxl (pip install openpyxl); no se escribió el .xlsx')
         return
+    from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.table import Table, TableStyleInfo
     wb = Workbook()
     wb.remove(wb.active)
     for nombre, filas in tablas.items():
@@ -362,6 +364,12 @@ def escribir_xlsx(ruta, tablas):
             ws.append(list(filas[0].keys()))
             for r in filas:
                 ws.append([v for v in r.values()])
+            # Cada hoja también es una tabla de Excel (t_<hoja>): Power BI toma siempre la
+            # primera fila como encabezado, aunque la hoja tenga una sola columna de texto.
+            ref = f'A1:{get_column_letter(len(filas[0]))}{len(filas) + 1}'
+            t = Table(displayName='t_' + nombre, ref=ref)
+            t.tableStyleInfo = TableStyleInfo(name='TableStyleLight9', showRowStripes=True)
+            ws.add_table(t)
     wb.save(ruta)
 
 

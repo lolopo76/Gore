@@ -1,0 +1,221 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "name": "0354f6222f795ca0823e",
+  "position": {
+    "x": 16,
+    "y": 464,
+    "z": 15000,
+    "height": 248,
+    "width": 1248,
+    "tabOrder": 14000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_solicitud"
+                    }
+                  },
+                  "Property": "bip"
+                }
+              },
+              "queryRef": "fact_solicitud.bip",
+              "nativeQueryRef": "bip"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_solicitud"
+                    }
+                  },
+                  "Property": "tipo_solicitud"
+                }
+              },
+              "queryRef": "fact_solicitud.tipo_solicitud",
+              "nativeQueryRef": "tipo_solicitud"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_solicitud"
+                    }
+                  },
+                  "Property": "memo"
+                }
+              },
+              "queryRef": "fact_solicitud.memo",
+              "nativeQueryRef": "memo"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_solicitud"
+                    }
+                  },
+                  "Property": "monto"
+                }
+              },
+              "queryRef": "fact_solicitud.monto",
+              "nativeQueryRef": "monto"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_categoria"
+                    }
+                  },
+                  "Property": "nombre"
+                }
+              },
+              "queryRef": "dim_categoria.nombre",
+              "nativeQueryRef": "nombre"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_solicitud"
+                    }
+                  },
+                  "Property": "estado_sagir"
+                }
+              },
+              "queryRef": "fact_solicitud.estado_sagir",
+              "nativeQueryRef": "estado_sagir"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_solicitud"
+                    }
+                  },
+                  "Property": "ubicacion"
+                }
+              },
+              "queryRef": "fact_solicitud.ubicacion",
+              "nativeQueryRef": "ubicacion"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_solicitud"
+                    }
+                  },
+                  "Property": "fecha_derivacion"
+                }
+              },
+              "queryRef": "fact_solicitud.fecha_derivacion",
+              "nativeQueryRef": "fecha_derivacion"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_solicitud"
+                    }
+                  },
+                  "Property": "fecha_ejecucion"
+                }
+              },
+              "queryRef": "fact_solicitud.fecha_ejecucion",
+              "nativeQueryRef": "fecha_ejecucion"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_solicitud"
+                    }
+                  },
+                  "Property": "egreso"
+                }
+              },
+              "queryRef": "fact_solicitud.egreso",
+              "nativeQueryRef": "egreso"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_solicitud"
+                  }
+                },
+                "Property": "fecha_derivacion"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Solicitudes de la iniciativa'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0f3a5d'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

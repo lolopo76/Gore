@@ -1,0 +1,76 @@
+table meta
+	lineageTag: ca9a7b35-75f1-5597-bf03-8d71eef18108
+
+	column cargado
+		dataType: string
+		lineageTag: c634459c-6e52-5bdf-9090-f87b2a28b40c
+		summarizeBy: none
+		sourceColumn: cargado
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_corte
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: 592cb157-4670-5a62-99b9-29ca54e383d7
+		summarizeBy: none
+		sourceColumn: fecha_corte
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column generado
+		dataType: string
+		lineageTag: 6c30fe41-8e57-5fb2-ad2b-17392bbe9bfc
+		summarizeBy: none
+		sourceColumn: generado
+
+		annotation SummarizationSetBy = Automatic
+
+	column archivo_proyectos
+		dataType: string
+		lineageTag: 5c063ee5-4f62-58de-bd58-c05ade990378
+		summarizeBy: none
+		sourceColumn: archivo_proyectos
+
+		annotation SummarizationSetBy = Automatic
+
+	column archivo_transferencias
+		dataType: string
+		lineageTag: 4a34d28c-744a-5d26-8854-fe44203ef71c
+		summarizeBy: none
+		sourceColumn: archivo_transferencias
+
+		annotation SummarizationSetBy = Automatic
+
+	column archivo_pagos
+		dataType: string
+		lineageTag: 19ec6f44-2d86-5d8a-9314-486412bb8628
+		summarizeBy: none
+		sourceColumn: archivo_pagos
+
+		annotation SummarizationSetBy = Automatic
+
+	partition meta = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), true, true),
+				    ComoTabla = Table.SelectRows(Origen, each [Kind] = "Table" and Text.Lower([Item]) = "t_meta"),
+				    ComoHoja = Table.SelectRows(Origen, each [Kind] = "Sheet" and Text.Lower(Text.Trim([Item])) = "meta"),
+				    Datos = if Table.RowCount(ComoTabla) > 0 then ComoTabla{0}[Data]
+				        else if Table.RowCount(ComoHoja) > 0 then ComoHoja{0}[Data]
+				        else error Error.Record("Falta la hoja meta", "El archivo " & RutaExcel & " no tiene la hoja meta. Reemplácelo por el cartera_powerbi.xlsx más reciente."),
+				    Tipos = Table.TransformColumnTypes(Datos, {
+				        {"cargado", type text},
+				        {"fecha_corte", type date},
+				        {"generado", type text},
+				        {"archivo_proyectos", type text},
+				        {"archivo_transferencias", type text},
+				        {"archivo_pagos", type text}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

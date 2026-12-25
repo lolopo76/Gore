@@ -1,0 +1,66 @@
+table dim_categoria
+	lineageTag: 1d48a034-18a0-504b-a5bf-cae95f132322
+
+	column categoria
+		dataType: string
+		lineageTag: 87f519e3-2357-5678-9616-23c3469f44b6
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column nombre
+		dataType: string
+		lineageTag: 71e98133-578d-5fe7-9f35-1faf1305ec0b
+		summarizeBy: none
+		sourceColumn: nombre
+		sortByColumn: orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column grupo
+		dataType: string
+		lineageTag: ac527526-6a99-5808-b1ff-19f730ecdeaf
+		summarizeBy: none
+		sourceColumn: grupo
+
+		annotation SummarizationSetBy = Automatic
+
+	column orden
+		dataType: int64
+		formatString: 0
+		lineageTag: b848abc2-d16d-5a88-81d7-6a9405ff4bc1
+		summarizeBy: none
+		sourceColumn: orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column regla
+		dataType: string
+		lineageTag: c4bb4795-6ad3-5201-bb4e-30108ed6144b
+		summarizeBy: none
+		sourceColumn: regla
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_categoria = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), true, true),
+				    ComoTabla = Table.SelectRows(Origen, each [Kind] = "Table" and Text.Lower([Item]) = "t_dim_categoria"),
+				    ComoHoja = Table.SelectRows(Origen, each [Kind] = "Sheet" and Text.Lower(Text.Trim([Item])) = "dim_categoria"),
+				    Datos = if Table.RowCount(ComoTabla) > 0 then ComoTabla{0}[Data]
+				        else if Table.RowCount(ComoHoja) > 0 then ComoHoja{0}[Data]
+				        else error Error.Record("Falta la hoja dim_categoria", "El archivo " & RutaExcel & " no tiene la hoja dim_categoria. Reemplácelo por el cartera_powerbi.xlsx más reciente."),
+				    Tipos = Table.TransformColumnTypes(Datos, {
+				        {"categoria", type text},
+				        {"nombre", type text},
+				        {"grupo", type text},
+				        {"orden", Int64.Type},
+				        {"regla", type text}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

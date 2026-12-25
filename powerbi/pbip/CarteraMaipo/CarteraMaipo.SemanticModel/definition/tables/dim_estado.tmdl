@@ -1,0 +1,57 @@
+table dim_estado
+	lineageTag: db9088fb-6456-5f70-847f-03b103246522
+
+	column situacion
+		dataType: string
+		lineageTag: a65046a2-4561-5ebe-bc44-f9d390bb0989
+		summarizeBy: none
+		sourceColumn: situacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_grupo
+		dataType: string
+		lineageTag: f11bde3f-ca86-5558-baf2-b08f06c73292
+		summarizeBy: none
+		sourceColumn: estado_grupo
+		sortByColumn: orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column orden
+		dataType: int64
+		formatString: 0
+		lineageTag: 49bf44f9-7e62-5e61-b3ee-1a39dab1589c
+		summarizeBy: none
+		sourceColumn: orden
+
+		annotation SummarizationSetBy = Automatic
+
+	column semaforo
+		dataType: string
+		lineageTag: ac1114f8-c3da-51d1-92e9-9306be17dee5
+		summarizeBy: none
+		sourceColumn: semaforo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_estado = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), true, true),
+				    ComoTabla = Table.SelectRows(Origen, each [Kind] = "Table" and Text.Lower([Item]) = "t_dim_estado"),
+				    ComoHoja = Table.SelectRows(Origen, each [Kind] = "Sheet" and Text.Lower(Text.Trim([Item])) = "dim_estado"),
+				    Datos = if Table.RowCount(ComoTabla) > 0 then ComoTabla{0}[Data]
+				        else if Table.RowCount(ComoHoja) > 0 then ComoHoja{0}[Data]
+				        else error Error.Record("Falta la hoja dim_estado", "El archivo " & RutaExcel & " no tiene la hoja dim_estado. Reemplácelo por el cartera_powerbi.xlsx más reciente."),
+				    Tipos = Table.TransformColumnTypes(Datos, {
+				        {"situacion", type text},
+				        {"estado_grupo", type text},
+				        {"orden", Int64.Type},
+				        {"semaforo", type text}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

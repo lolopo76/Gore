@@ -1,0 +1,28 @@
+table dim_unidad_tecnica
+	lineageTag: 246aaf96-063f-508f-945e-8b606af8d3d0
+
+	column unidad_tecnica
+		dataType: string
+		lineageTag: 97293750-cc05-5044-a8bf-ad65afb5719d
+		summarizeBy: none
+		sourceColumn: unidad_tecnica
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_unidad_tecnica = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), true, true),
+				    ComoTabla = Table.SelectRows(Origen, each [Kind] = "Table" and Text.Lower([Item]) = "t_dim_unidad_tecnica"),
+				    ComoHoja = Table.SelectRows(Origen, each [Kind] = "Sheet" and Text.Lower(Text.Trim([Item])) = "dim_unidad_tecnica"),
+				    Datos = if Table.RowCount(ComoTabla) > 0 then ComoTabla{0}[Data]
+				        else if Table.RowCount(ComoHoja) > 0 then ComoHoja{0}[Data]
+				        else error Error.Record("Falta la hoja dim_unidad_tecnica", "El archivo " & RutaExcel & " no tiene la hoja dim_unidad_tecnica. Reemplácelo por el cartera_powerbi.xlsx más reciente."),
+				    Tipos = Table.TransformColumnTypes(Datos, {
+				        {"unidad_tecnica", type text}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

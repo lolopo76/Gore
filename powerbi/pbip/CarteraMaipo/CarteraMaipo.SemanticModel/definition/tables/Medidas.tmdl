@@ -1,0 +1,452 @@
+table Medidas
+	lineageTag: 5949e5b0-4c8f-5326-b985-e930e2cd602c
+
+	measure 'Corte Vigente' =
+			MAX ( dim_corte[fecha_corte] )
+		formatString: dd-mm-yyyy
+		displayFolder: 0 Control
+		lineageTag: 7bbfbaae-ed22-5c7f-be96-b810b28a1470
+
+	measure Divisor =
+			SELECTEDVALUE ( Unidad[Divisor], 1000000 )
+		formatString: #,0
+		displayFolder: 0 Control
+		lineageTag: 090043de-fdc8-5e90-9c05-4d29dae2c89a
+
+	measure 'Texto Corte' =
+			"Corte " & FORMAT ( [Corte Vigente], "dd-mm-yyyy" ) & " · montos en "
+			    & SELECTEDVALUE ( Unidad[Unidad], "MM$" )
+		displayFolder: 0 Control
+		lineageTag: f7a31405-148b-51db-b9d6-a9ffd7b5c57b
+
+	measure Iniciativas =
+			VAR _c = [Corte Vigente]
+			RETURN CALCULATE ( DISTINCTCOUNT ( fact_cartera[bip] ), dim_corte[fecha_corte] = _c )
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 50dca18e-4707-54bb-b1b8-615402b46ae7
+
+	measure 'Monto Aprobado' =
+			VAR _c = [Corte Vigente]
+			RETURN CALCULATE ( SUM ( fact_cartera[monto_aprobado] ), dim_corte[fecha_corte] = _c )
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 6ee3d796-ab6b-5645-9783-b09e9127b6fb
+
+	measure 'Monto Contratado' =
+			VAR _c = [Corte Vigente]
+			RETURN CALCULATE ( SUM ( fact_cartera[monto_contratado] ), dim_corte[fecha_corte] = _c )
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 43de4790-69fe-553f-bef8-7ffb13f790a1
+
+	measure 'Monto Transferido' =
+			VAR _c = [Corte Vigente]
+			RETURN CALCULATE ( SUM ( fact_cartera[monto_transferido] ), dim_corte[fecha_corte] = _c )
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: aec8a1fa-5384-5731-a1c8-e00151661441
+
+	measure 'Monto Rendido' =
+			VAR _c = [Corte Vigente]
+			RETURN CALCULATE ( SUM ( fact_cartera[monto_rendido] ), dim_corte[fecha_corte] = _c )
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 0f360f0c-57c7-565d-984e-358bae3043be
+
+	measure 'Monto Pagado Planilla' =
+			VAR _c = [Corte Vigente]
+			RETURN CALCULATE ( SUM ( fact_cartera[monto_pagado_planilla] ), dim_corte[fecha_corte] = _c )
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: c70993cb-f987-5360-a656-5b7a5d5eab6c
+
+	measure 'Monto Ejecutado Planilla' =
+			[Monto Transferido] + [Monto Pagado Planilla]
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 69fb3389-068a-59ab-beb2-9f60aacc714c
+
+	measure '% Ejecución Presupuestaria' =
+			DIVIDE ( [Monto Ejecutado Planilla], [Monto Aprobado] )
+		formatString: 0.0%
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 692c07bb-108d-5607-a689-b6494119518d
+
+	measure '% Ejecución sobre Contratado' =
+			DIVIDE ( [Monto Ejecutado Planilla], [Monto Contratado] )
+		formatString: 0.0%
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 5cbe8aeb-52b9-57f7-b314-23f107bfc80b
+
+	measure '% Contratación' =
+			DIVIDE ( [Monto Contratado], [Monto Aprobado] )
+		formatString: 0.0%
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 2909a0d6-109e-5686-909e-73bb2d139fa1
+
+	measure 'Brecha Aprobado vs Contratado' =
+			[Monto Aprobado] - [Monto Contratado]
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 2b2a2012-c509-5151-9c9b-654d12b49711
+
+	measure 'Brecha Contratado vs Transferido' =
+			CALCULATE ( [Monto Contratado], KEEPFILTERS ( dim_proyecto[subtitulo] = 33 ) ) - [Monto Transferido]
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 47ae45fd-6479-5967-87eb-c6e343e03885
+
+	measure 'Por Transferir' =
+			VAR _c = [Corte Vigente]
+			RETURN
+			    SUMX (
+			        CALCULATETABLE ( fact_cartera, dim_corte[fecha_corte] = _c, KEEPFILTERS ( dim_proyecto[subtitulo] = 33 ) ),
+			        VAR _base = IF ( fact_cartera[monto_contratado] > 0, fact_cartera[monto_contratado], fact_cartera[monto_aprobado] )
+			        RETURN MAX ( 0, _base - fact_cartera[monto_transferido] )
+			    )
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: f45562e4-0a22-5654-a095-8ae809b43746
+
+	measure 'Por Pagar' =
+			VAR _c = [Corte Vigente]
+			RETURN
+			    SUMX (
+			        CALCULATETABLE ( fact_cartera, dim_corte[fecha_corte] = _c, KEEPFILTERS ( dim_proyecto[subtitulo] IN { 22, 29, 31 } ) ),
+			        VAR _base = IF ( fact_cartera[monto_contratado] > 0, fact_cartera[monto_contratado], fact_cartera[monto_aprobado] )
+			        RETURN MAX ( 0, _base - fact_cartera[monto_pagado_planilla] )
+			    )
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: afd6c7c0-248a-5d24-96e9-34201c265028
+
+	measure 'Disponible por Rendir' =
+			[Monto Transferido] - [Monto Rendido]
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: db2970a3-cda8-5de7-9f84-7697c66c6b76
+
+	measure '% Rendición sobre Transferido' =
+			DIVIDE ( [Monto Rendido], [Monto Transferido] )
+		formatString: 0.0%
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: e07244d7-d1c1-5d3b-9590-51823450d130
+
+	measure 'Avance Físico Promedio' =
+			VAR _c = [Corte Vigente]
+			RETURN DIVIDE ( CALCULATE ( AVERAGE ( fact_cartera[avance_fisico] ), dim_corte[fecha_corte] = _c ), 100 )
+		formatString: 0.0%
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 006b60ab-1ca3-5141-a80c-adaed984fd31
+
+	measure 'Avance Físico Ponderado' =
+			VAR _c = [Corte Vigente]
+			VAR _t = CALCULATETABLE ( FILTER ( fact_cartera, NOT ISBLANK ( fact_cartera[avance_fisico] ) ), dim_corte[fecha_corte] = _c )
+			RETURN DIVIDE ( SUMX ( _t, fact_cartera[avance_fisico] * fact_cartera[monto_contratado] ), SUMX ( _t, fact_cartera[monto_contratado] ) * 100 )
+		formatString: 0.0%
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: b42608cc-0c9f-5d6c-825e-928878395582
+
+	measure 'Contratos por Vencer 30 días' =
+			VAR _c = [Corte Vigente]
+			RETURN
+			    CALCULATE (
+			        DISTINCTCOUNT ( fact_cartera[bip] ),
+			        dim_corte[fecha_corte] = _c,
+			        dim_proyecto[vencimiento] >= _c, dim_proyecto[vencimiento] < _c + 30,
+			        KEEPFILTERS ( dim_proyecto[estado_grupo] IN { "En ejecución", "Paralizado" } )
+			    )
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 17bd1539-9aab-5737-a1c8-df818402aec9
+
+	measure 'Contratos Vencidos en Ejecución' =
+			VAR _c = [Corte Vigente]
+			RETURN
+			    CALCULATE (
+			        DISTINCTCOUNT ( fact_cartera[bip] ),
+			        dim_corte[fecha_corte] = _c,
+			        dim_proyecto[vencimiento] < _c,
+			        KEEPFILTERS ( dim_proyecto[estado_grupo] IN { "En ejecución", "Paralizado" } )
+			    )
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 6ae5cc10-f0fb-5786-ac0f-712384fc72e2
+
+	measure 'Iniciativas Paralizadas' =
+			CALCULATE ( [Iniciativas], KEEPFILTERS ( dim_proyecto[estado_grupo] = "Paralizado" ) )
+		formatString: #,0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 567c65f5-43d7-5c3a-a43d-27686c827297
+
+	measure 'Monto Derivado' =
+			CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] <> "rem", NOT ISBLANK ( fact_solicitud[fecha_derivacion] ) )
+		formatString: #,0
+		displayFolder: 3 Derivación y ejecución
+		lineageTag: 92e1a03c-a433-5813-a39e-79589fcb2b3a
+
+	measure 'Solicitudes Derivadas' =
+			CALCULATE ( COUNTROWS ( fact_solicitud ), fact_solicitud[categoria] <> "rem", NOT ISBLANK ( fact_solicitud[fecha_derivacion] ) )
+		formatString: #,0
+		displayFolder: 3 Derivación y ejecución
+		lineageTag: fed7cce9-7900-5a9a-9a96-c1b4f2a9ff3f
+
+	measure 'Iniciativas Derivadas' =
+			CALCULATE ( DISTINCTCOUNT ( fact_solicitud[bip] ), fact_solicitud[categoria] <> "rem", NOT ISBLANK ( fact_solicitud[fecha_derivacion] ) )
+		formatString: #,0
+		displayFolder: 3 Derivación y ejecución
+		lineageTag: 3c620914-4ee9-5caf-b249-1bd7091d1ce3
+
+	measure 'Monto Pago Derivado' =
+			CALCULATE ( [Monto Derivado], fact_solicitud[clase] = "pago" )
+		formatString: #,0
+		displayFolder: 3 Derivación y ejecución
+		lineageTag: 93c1957e-88ab-5d08-862a-b58d3acb3601
+
+	measure 'Monto Transferencia Derivada' =
+			CALCULATE ( [Monto Derivado], fact_solicitud[clase] = "transferencia" )
+		formatString: #,0
+		displayFolder: 3 Derivación y ejecución
+		lineageTag: 55290f71-0d4e-5373-8a60-c88201c78d5d
+
+	measure 'Monto Ejecutado Tesorería' =
+			CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] IN { "tr", "re", "pa" },
+			    USERELATIONSHIP ( Calendario[Fecha], fact_solicitud[fecha_ejecucion] ) )
+		formatString: #,0
+		displayFolder: 3 Derivación y ejecución
+		lineageTag: 44482409-afbd-5e5d-b5d3-e930d36649ef
+
+	measure 'Monto Pagado Tesorería' =
+			CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] = "pa",
+			    USERELATIONSHIP ( Calendario[Fecha], fact_solicitud[fecha_ejecucion] ) )
+		formatString: #,0
+		displayFolder: 3 Derivación y ejecución
+		lineageTag: 98a6416e-0d6e-525e-946d-74dcdad3d56f
+
+	measure 'Monto Transferido Tesorería' =
+			CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] = "tr",
+			    USERELATIONSHIP ( Calendario[Fecha], fact_solicitud[fecha_ejecucion] ) )
+		formatString: #,0
+		displayFolder: 3 Derivación y ejecución
+		lineageTag: 5affbf53-330e-564c-bf99-64b7e63e400e
+
+	measure 'Monto Rendición Cursada' =
+			CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] = "re",
+			    USERELATIONSHIP ( Calendario[Fecha], fact_solicitud[fecha_ejecucion] ) )
+		formatString: #,0
+		displayFolder: 3 Derivación y ejecución
+		lineageTag: 9a3fa377-7df0-511d-b13d-39b28dbb83ef
+
+	measure 'Monto Cursado sin Egreso' =
+			CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] = "sin" )
+		formatString: #,0
+		displayFolder: 3 Derivación y ejecución
+		lineageTag: 9b7d1b07-69b8-5fa3-94a0-bc2e35a27c26
+
+	measure 'Monto Derivado Ya Ejecutado' =
+			CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] IN { "tr", "re", "pa" } )
+		formatString: #,0
+		displayFolder: 3 Derivación y ejecución
+		lineageTag: 481f3844-8804-5f07-b0b9-26b2c2ba3dbc
+
+	measure '% Derivado Ejecutado' =
+			DIVIDE ( [Monto Derivado Ya Ejecutado], [Monto Derivado] )
+		formatString: 0.0%
+		displayFolder: 3 Derivación y ejecución
+		lineageTag: e7294f8e-f875-5f3c-b5f9-4ca79b982a4e
+
+	measure 'Brecha Derivado vs Ejecutado' =
+			[Monto Derivado] - [Monto Derivado Ya Ejecutado]
+		formatString: #,0
+		displayFolder: 3 Derivación y ejecución
+		lineageTag: 08c13ccc-4eb9-507e-84b1-eb2d79f594df
+
+	measure 'Monto en Trámite' =
+			CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] IN { "tra", "dev" } )
+		formatString: #,0
+		displayFolder: 4 En trámite
+		lineageTag: 25d35f11-b214-5207-8d66-90633f07ac02
+
+	measure 'Solicitudes en Trámite' =
+			CALCULATE ( COUNTROWS ( fact_solicitud ), fact_solicitud[categoria] IN { "tra", "dev" } )
+		formatString: #,0
+		displayFolder: 4 En trámite
+		lineageTag: 142bb7d6-b44d-5f84-b707-0369a2540215
+
+	measure 'Monto Devuelto a Bandeja' =
+			CALCULATE ( SUM ( fact_solicitud[monto] ), fact_solicitud[categoria] = "dev" )
+		formatString: #,0
+		displayFolder: 4 En trámite
+		lineageTag: 32b7e719-f2ee-5d7a-acaf-c807a5399653
+
+	measure 'Iniciativas en Proceso de Transferencia' =
+			CALCULATE ( DISTINCTCOUNT ( fact_solicitud[bip] ), fact_solicitud[categoria] IN { "tra", "dev" }, fact_solicitud[clase] = "transferencia" )
+		formatString: #,0
+		displayFolder: 4 En trámite
+		lineageTag: 5de38a3b-cf11-5762-93c4-ead543615c7f
+
+	measure 'Iniciativas en Proceso de Pago' =
+			CALCULATE ( DISTINCTCOUNT ( fact_solicitud[bip] ), fact_solicitud[categoria] IN { "tra", "dev" }, fact_solicitud[clase] = "pago" )
+		formatString: #,0
+		displayFolder: 4 En trámite
+		lineageTag: 4337bef5-7f9b-591b-ac7e-5d68af5706dc
+
+	measure 'Iniciativas en Liberación de Fondos' =
+			CALCULATE ( DISTINCTCOUNT ( fact_solicitud[bip] ), fact_solicitud[categoria] IN { "tra", "dev" },
+			    fact_solicitud[clase] IN { "transferencia", "pago" } )
+		formatString: #,0
+		displayFolder: 4 En trámite
+		lineageTag: 8cae437b-e8b4-59f5-9c23-4a0b68698f9d
+
+	measure 'Solicitudes en Trámite +30 días' =
+			CALCULATE ( COUNTROWS ( fact_solicitud ), fact_solicitud[categoria] IN { "tra", "dev" }, fact_solicitud[dias_desde_derivacion] > 30 )
+		formatString: #,0
+		displayFolder: 4 En trámite
+		lineageTag: bbec8106-8709-5350-93aa-f026aed161a2
+
+	measure 'Días Promedio en Trámite' =
+			CALCULATE ( AVERAGE ( fact_solicitud[dias_desde_derivacion] ), fact_solicitud[categoria] IN { "tra", "dev" } )
+		formatString: #,0.0
+		displayFolder: 4 En trámite
+		lineageTag: 505bb9ed-462b-5d60-9151-d4a77f693cc3
+
+	measure 'Días Promedio Derivación a Ejecución' =
+			CALCULATE ( AVERAGE ( fact_solicitud[dias_derivacion_ejecucion] ), fact_solicitud[categoria] IN { "tr", "re", "pa" },
+			    USERELATIONSHIP ( Calendario[Fecha], fact_solicitud[fecha_ejecucion] ) )
+		formatString: #,0.0
+		displayFolder: 1 Cartera (planilla)
+		lineageTag: 742ca50f-6073-5692-a284-f50761c3ce14
+
+	measure 'Aprobado (vista)' =
+			DIVIDE ( [Monto Aprobado], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: 4a386697-f62e-5c14-82ec-e1f6f4cf0ce0
+
+	measure 'Contratado (vista)' =
+			DIVIDE ( [Monto Contratado], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: 45744041-d0ea-5930-ad92-06f92b393fff
+
+	measure 'Transferido (vista)' =
+			DIVIDE ( [Monto Transferido], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: 019cf69a-78cb-5319-b5d9-562ba09fa2c2
+
+	measure 'Rendido (vista)' =
+			DIVIDE ( [Monto Rendido], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: 56bf9dc7-7518-5195-8eb2-96a75a7d6d97
+
+	measure 'Pagado Planilla (vista)' =
+			DIVIDE ( [Monto Pagado Planilla], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: 1d8c4672-ae5f-58f0-aa8c-0af257fdfca4
+
+	measure 'Ejecutado Planilla (vista)' =
+			DIVIDE ( [Monto Ejecutado Planilla], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: 27907b30-6b17-57bb-ae74-7b77504a727e
+
+	measure 'Por Transferir (vista)' =
+			DIVIDE ( [Por Transferir], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: c6279486-a778-5b40-a20f-2c63b08f6ca8
+
+	measure 'Disponible por Rendir (vista)' =
+			DIVIDE ( [Disponible por Rendir], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: a1e5ea69-dcc5-54c4-9376-4acfa31fca10
+
+	measure 'Derivado (vista)' =
+			DIVIDE ( [Monto Derivado], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: f3f90b90-315f-5e10-a635-9aa2df46e120
+
+	measure 'Ejecutado Tesorería (vista)' =
+			DIVIDE ( [Monto Ejecutado Tesorería], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: 41d93427-c43c-5354-a91e-abef9611a2be
+
+	measure 'En Trámite (vista)' =
+			DIVIDE ( [Monto en Trámite], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: fecc3c3a-28da-52bf-a993-9106d96aa9b5
+
+	measure 'Pagado Tesorería (vista)' =
+			DIVIDE ( [Monto Pagado Tesorería], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: 7f54e600-1ff6-5da6-a4b3-643ef8e78f2a
+
+	measure 'Por Pagar (vista)' =
+			DIVIDE ( [Por Pagar], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: bfad6ad0-c93b-5913-a7ba-34524ad373f5
+
+	measure 'Cursado sin Egreso (vista)' =
+			DIVIDE ( [Monto Cursado sin Egreso], [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: ea416628-ecdd-5c7b-a255-69e977f26f2a
+
+	measure 'Solicitudes Monto (vista)' =
+			DIVIDE ( SUM ( fact_solicitud[monto] ), [Divisor] )
+		formatString: #,0.0
+		displayFolder: 5 Vista (unidad elegida)
+		lineageTag: 37ce4534-88c2-5681-b0aa-ddf91a972d3e
+
+	measure 'Color Estado' =
+			SWITCH ( SELECTEDVALUE ( dim_estado[semaforo] ),
+			    "verde", "#2E7D32", "ámbar", "#F9A825", "rojo", "#C62828", "#9E9E9E" )
+		displayFolder: 6 Formato
+		lineageTag: 49931e4f-99b8-5c93-b267-43a0512bb511
+
+	measure 'Color % Rendición' =
+			VAR _p = [% Rendición sobre Transferido]
+			RETURN IF ( ISBLANK ( _p ), BLANK (), IF ( _p >= 0.8, "#2E7D32", IF ( _p >= 0.5, "#F9A825", "#C62828" ) ) )
+		displayFolder: 6 Formato
+		lineageTag: af34a3ed-c33d-5ba9-bbe7-970483528f80
+
+	measure 'Color Días en Trámite' =
+			VAR _d = [Días Promedio en Trámite]
+			RETURN IF ( ISBLANK ( _d ), BLANK (), IF ( _d <= 15, "#2E7D32", IF ( _d <= 30, "#F9A825", "#C62828" ) ) )
+		displayFolder: 6 Formato
+		lineageTag: 4996c3d6-e5ef-5562-a8ec-fdc864eb4418
+
+	measure 'Meta 100%' =
+			1
+		formatString: 0.0%
+		displayFolder: 0 Control
+		lineageTag: ff31a9db-10a9-57b8-9d68-82406f9a4cfd
+
+	column x
+		dataType: string
+		isHidden
+		lineageTag: 84c545fa-ac0d-5677-a39c-3d471935cb22
+		summarizeBy: none
+		sourceColumn: x
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Medidas = m
+		mode: import
+		source =
+				let
+				    Origen = #table(type table [x = text], {})
+				in
+				    Origen
+
+	annotation PBI_ResultType = Table

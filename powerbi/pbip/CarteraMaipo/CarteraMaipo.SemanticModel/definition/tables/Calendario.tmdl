@@ -1,0 +1,69 @@
+table Calendario
+	dataCategory: Time
+	lineageTag: 74da1a5d-8c26-55aa-9938-a274c745b2c2
+
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: dd-mm-yyyy
+		lineageTag: 1dec93af-7a15-59ff-9da6-c54e1dd4af07
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Año'
+		dataType: int64
+		formatString: 0
+		lineageTag: 03c82b52-fe7d-5ea6-8d79-ef29586179c8
+		summarizeBy: none
+		sourceColumn: Año
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		dataType: int64
+		formatString: 0
+		lineageTag: f7300512-e16b-5925-94fa-669a02f66d06
+		summarizeBy: none
+		sourceColumn: Mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'AñoMes'
+		dataType: int64
+		formatString: 0
+		lineageTag: 36c85be4-ab1b-5435-8e42-532c65474afa
+		summarizeBy: none
+		sourceColumn: AñoMes
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mes Año'
+		dataType: string
+		lineageTag: 89d1b7cb-9961-5ba6-99e9-715258bfca23
+		summarizeBy: none
+		sourceColumn: Mes Año
+		sortByColumn: 'AñoMes'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendario = m
+		mode: import
+		source =
+				let
+				    Inicio = #date(2025, 1, 1),
+				    Fin = #date(Date.Year(DateTime.Date(DateTime.LocalNow())) + 1, 12, 31),
+				    Fechas = List.Dates(Inicio, Duration.Days(Fin - Inicio) + 1, #duration(1, 0, 0, 0)),
+				    Tabla = Table.FromList(Fechas, Splitter.SplitByNothing(), {"Fecha"}),
+				    Tipo = Table.TransformColumnTypes(Tabla, {{"Fecha", type date}}),
+				    ConAnio = Table.AddColumn(Tipo, "Año", each Date.Year([Fecha]), Int64.Type),
+				    ConMes = Table.AddColumn(ConAnio, "Mes", each Date.Month([Fecha]), Int64.Type),
+				    ConAnioMes = Table.AddColumn(ConMes, "AñoMes", each Date.Year([Fecha]) * 100 + Date.Month([Fecha]), Int64.Type),
+				    ConNombre = Table.AddColumn(ConAnioMes, "Mes Año", each Text.Proper(Date.ToText([Fecha], "MMM yyyy", "es-CL")), type text)
+				in
+				    ConNombre
+
+	annotation PBI_ResultType = Table

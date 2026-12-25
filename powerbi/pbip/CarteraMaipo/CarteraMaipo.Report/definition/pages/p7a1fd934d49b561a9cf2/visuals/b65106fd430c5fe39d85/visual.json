@@ -1,0 +1,194 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.2.0/schema.json",
+  "name": "b65106fd430c5fe39d85",
+  "position": {
+    "x": 16,
+    "y": 372,
+    "z": 4000,
+    "height": 240,
+    "width": 1248,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "pivotTable",
+    "query": {
+      "queryState": {
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_subtitulo"
+                    }
+                  },
+                  "Property": "etiqueta"
+                }
+              },
+              "queryRef": "dim_subtitulo.etiqueta",
+              "nativeQueryRef": "etiqueta"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Iniciativas"
+                }
+              },
+              "queryRef": "Medidas.Iniciativas",
+              "nativeQueryRef": "Iniciativas"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Monto Aprobado"
+                }
+              },
+              "queryRef": "Medidas.Monto Aprobado",
+              "nativeQueryRef": "Monto Aprobado"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Monto Contratado"
+                }
+              },
+              "queryRef": "Medidas.Monto Contratado",
+              "nativeQueryRef": "Monto Contratado"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Monto Transferido"
+                }
+              },
+              "queryRef": "Medidas.Monto Transferido",
+              "nativeQueryRef": "Monto Transferido"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Monto Rendido"
+                }
+              },
+              "queryRef": "Medidas.Monto Rendido",
+              "nativeQueryRef": "Monto Rendido"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Monto Pagado Planilla"
+                }
+              },
+              "queryRef": "Medidas.Monto Pagado Planilla",
+              "nativeQueryRef": "Monto Pagado Planilla"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Monto en Trámite"
+                }
+              },
+              "queryRef": "Medidas.Monto en Trámite",
+              "nativeQueryRef": "Monto en Trámite"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Monto Derivado Ya Ejecutado"
+                }
+              },
+              "queryRef": "Medidas.Monto Derivado Ya Ejecutado",
+              "nativeQueryRef": "Monto Derivado Ya Ejecutado"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Mismos totales calculados con las medidas (corte vigente)'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0f3a5d'"
+                    }
+                  }
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

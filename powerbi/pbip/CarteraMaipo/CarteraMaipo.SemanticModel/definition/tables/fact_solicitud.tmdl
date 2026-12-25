@@ -1,0 +1,247 @@
+table fact_solicitud
+	lineageTag: c1d1288e-1dfe-58e5-9e69-2c05e425fb36
+
+	column id_solicitud
+		dataType: string
+		lineageTag: 0ae26ecc-d9d2-5842-87c5-4306ee2a8dff
+		summarizeBy: none
+		sourceColumn: id_solicitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column bip
+		dataType: string
+		isHidden
+		lineageTag: d7844c93-ced0-5969-9d0e-9c9a27b91969
+		summarizeBy: none
+		sourceColumn: bip
+
+		annotation SummarizationSetBy = Automatic
+
+	column tipo_solicitud
+		dataType: string
+		lineageTag: ccc111d8-155b-527a-bd92-0a1c511597d1
+		summarizeBy: none
+		sourceColumn: tipo_solicitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column clase
+		dataType: string
+		lineageTag: 3de85a7e-4aa2-5886-91e2-002094eab8e6
+		summarizeBy: none
+		sourceColumn: clase
+
+		annotation SummarizationSetBy = Automatic
+
+	column subtitulo_solicitud
+		dataType: int64
+		formatString: 0
+		lineageTag: d8e2b41f-706a-5bf3-86db-c1e21eccb3dd
+		summarizeBy: none
+		sourceColumn: subtitulo_solicitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column monto
+		dataType: int64
+		formatString: #,0
+		lineageTag: dc25a7b4-e9bc-5416-ab46-4e73f460753c
+		summarizeBy: none
+		sourceColumn: monto
+
+		annotation SummarizationSetBy = Automatic
+
+	column memo
+		dataType: string
+		lineageTag: a8905c99-c43c-55de-a2f6-83edec2f05aa
+		summarizeBy: none
+		sourceColumn: memo
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria
+		dataType: string
+		lineageTag: 887c51b8-233e-5539-a955-661f7852471b
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column etapa
+		dataType: string
+		lineageTag: 17f7718b-7626-55eb-bad1-bad49b7e6c7a
+		summarizeBy: none
+		sourceColumn: etapa
+
+		annotation SummarizationSetBy = Automatic
+
+	column estado_sagir
+		dataType: string
+		lineageTag: 136ceadd-a51a-5101-bcf8-ba963d5c6c62
+		summarizeBy: none
+		sourceColumn: estado_sagir
+
+		annotation SummarizationSetBy = Automatic
+
+	column ubicacion
+		dataType: string
+		lineageTag: 77db4ad1-a40d-5729-8e8d-b50f2326a547
+		summarizeBy: none
+		sourceColumn: ubicacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column fecha_creado
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: 44223e0a-dfe6-52af-a5a1-4529abfb9d24
+		summarizeBy: none
+		sourceColumn: fecha_creado
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fecha_derivacion
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: 4d80a1ef-4c54-57d5-86c2-29420938438f
+		summarizeBy: none
+		sourceColumn: fecha_derivacion
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fecha_memo
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: 597cf6a3-849b-5342-b259-a01cb0514aa8
+		summarizeBy: none
+		sourceColumn: fecha_memo
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column fecha_ejecucion
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: a771e9fe-75b1-5f9a-8ced-cb5bd95bf61c
+		summarizeBy: none
+		sourceColumn: fecha_ejecucion
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dias_derivacion_ejecucion
+		dataType: int64
+		formatString: 0
+		lineageTag: 462638d9-946f-58a5-a61f-2bd8a1e10059
+		summarizeBy: none
+		sourceColumn: dias_derivacion_ejecucion
+
+		annotation SummarizationSetBy = Automatic
+
+	column dias_desde_derivacion
+		dataType: int64
+		formatString: 0
+		lineageTag: ecf84d9e-06e1-57bc-880d-ef38200ace0f
+		summarizeBy: none
+		sourceColumn: dias_desde_derivacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column egreso
+		dataType: string
+		lineageTag: 0796099c-c325-52a2-9473-276dce7f56ff
+		summarizeBy: none
+		sourceColumn: egreso
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaccion
+		dataType: string
+		lineageTag: bd066117-fa2c-54b8-a2cb-1ebf2d3ac5d9
+		summarizeBy: none
+		sourceColumn: transaccion
+
+		annotation SummarizationSetBy = Automatic
+
+	column proveedor
+		dataType: string
+		lineageTag: 1071f2a6-2593-54ee-b657-50c37366aa68
+		summarizeBy: none
+		sourceColumn: proveedor
+
+		annotation SummarizationSetBy = Automatic
+
+	column fuente
+		dataType: string
+		lineageTag: b92070d5-239b-5dd0-92a6-5c480ee375a4
+		summarizeBy: none
+		sourceColumn: fuente
+
+		annotation SummarizationSetBy = Automatic
+
+	column en_archivo
+		dataType: int64
+		formatString: 0
+		lineageTag: 0264faf6-6f9b-58bb-9bdd-4a2fba1f911a
+		summarizeBy: none
+		sourceColumn: en_archivo
+
+		annotation SummarizationSetBy = Automatic
+
+	column primera_carga
+		dataType: dateTime
+		formatString: dd-mm-yyyy
+		lineageTag: 43ad8b72-5f6a-58b7-891c-8a67fa06ea4e
+		summarizeBy: none
+		sourceColumn: primera_carga
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition fact_solicitud = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaExcel), true, true),
+				    ComoTabla = Table.SelectRows(Origen, each [Kind] = "Table" and Text.Lower([Item]) = "t_fact_solicitud"),
+				    ComoHoja = Table.SelectRows(Origen, each [Kind] = "Sheet" and Text.Lower(Text.Trim([Item])) = "fact_solicitud"),
+				    Datos = if Table.RowCount(ComoTabla) > 0 then ComoTabla{0}[Data]
+				        else if Table.RowCount(ComoHoja) > 0 then ComoHoja{0}[Data]
+				        else error Error.Record("Falta la hoja fact_solicitud", "El archivo " & RutaExcel & " no tiene la hoja fact_solicitud. Reemplácelo por el cartera_powerbi.xlsx más reciente."),
+				    Tipos = Table.TransformColumnTypes(Datos, {
+				        {"id_solicitud", type text},
+				        {"bip", type text},
+				        {"tipo_solicitud", type text},
+				        {"clase", type text},
+				        {"subtitulo_solicitud", Int64.Type},
+				        {"monto", Int64.Type},
+				        {"memo", type text},
+				        {"categoria", type text},
+				        {"etapa", type text},
+				        {"estado_sagir", type text},
+				        {"ubicacion", type text},
+				        {"fecha_creado", type date},
+				        {"fecha_derivacion", type date},
+				        {"fecha_memo", type date},
+				        {"fecha_ejecucion", type date},
+				        {"dias_derivacion_ejecucion", Int64.Type},
+				        {"dias_desde_derivacion", Int64.Type},
+				        {"egreso", type text},
+				        {"transaccion", type text},
+				        {"proveedor", type text},
+				        {"fuente", type text},
+				        {"en_archivo", Int64.Type},
+				        {"primera_carga", type date}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
